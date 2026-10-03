@@ -1,0 +1,71 @@
+{
+  "fetchedAt": "2026-10-03T07:59:19.050Z",
+  "source": "https://api.github.com/repos/MurkyYT/cs2-map-icons/contents/images/radars",
+  "files": [
+    {
+      "name": "dust2",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_dust2_radar_psd.png",
+      "sha": "63fdd9163469d6cd78ff7842eafbcd727366d935"
+    },
+    {
+      "name": "mirage",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_mirage_radar_psd.png",
+      "sha": "052cbcb364da7b924af001efdff50259da8195af"
+    },
+    {
+      "name": "inferno",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_inferno_radar_psd.png",
+      "sha": "b7f478cc053255bbbb6c543afd57b3090a8117b8"
+    },
+    {
+      "name": "ancient",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_ancient_radar_psd.png",
+      "sha": "6cd9773ddb2c7130aa3e5cb24c3d6529320299ea"
+    },
+    {
+      "name": "nuke",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_nuke_radar_psd.png",
+      "sha": "d0d6293816d9a7e7ea436ac81efc8ebad6b54a1d"
+    },
+    {
+      "name": "nuke_lower",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_nuke_lower_radar_psd.png",
+      "sha": "b00a90a1cb72fb3ef8dd7a72e657bbe889aa4f11"
+    },
+    {
+      "name": "anubis",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_anubis_radar_psd.png",
+      "sha": "7a79b1e79ecf38c341f803c6020cead398234021"
+    },
+    {
+      "name": "cache",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_cache_radar_psd.png",
+      "sha": "450069a3fc553bb2d52fd4052c6f9df232b3a63a"
+    },
+    {
+      "name": "overpass",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_overpass_radar_psd.png",
+      "sha": "9840e87a3b0b0946a1e9a677ac3bd87c4ba10b71"
+    },
+    {
+      "name": "train",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_train_radar_psd.png",
+      "sha": "89fd67dbed8d78f15ceeb6a10a85e9fea1bc9849"
+    },
+    {
+      "name": "train_lower",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_train_lower_radar_psd.png",
+      "sha": "148204a9edb9fe068921133cf4397ee9f5e02f7c"
+    },
+    {
+      "name": "vertigo",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_vertigo_radar_psd.png",
+      "sha": "48f11b1d5e81a3101bfca39e72b40c8f18288ea7"
+    },
+    {
+      "name": "vertigo_lower",
+      "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/radars/de_vertigo_lower_radar_psd.png",
+      "sha": "cb50582b7f9e9a30fe2b0d7461c6f992b5a9bd37"
+    }
+  ]
+}
