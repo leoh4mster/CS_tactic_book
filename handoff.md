@@ -6,7 +6,7 @@
 
 已将独立邮箱账号、真实团队、云端战术保存 / 历史 / 编辑租约与原编辑器整合为同一个网站。不是 v0.5 的独立账号演示模块了。
 
-用户已报告：Supabase 项目创建完成、独立账号注册 / 此前邮箱验证成功、真实团队创建成功；之后明确关闭 Confirm email 以简化熟人注册。本轮确认新增 `202610040002_cloud_tactics.sql` 已运行成功。代理只用公钥检查新增 RPC 存在且拒绝匿名执行，没有读取用户真实战术或修改 Auth 控制台。
+用户已报告：Supabase 项目创建完成、独立账号注册 / 此前邮箱验证成功、真实团队创建成功；之后明确关闭 Confirm email 以简化熟人注册。此前确认新增 `202610040002_cloud_tactics.sql` 已运行成功。代理只用公钥检查新增 RPC 存在且拒绝匿名执行，没有读取用户真实战术或修改 Auth 控制台。本轮没有新增 SQL 或要求重跑迁移。
 
 网站沿用：https://cs2-tactic-book.phamlan1983bn.chatgpt.site/
 v0.6 已部署整合版并将入口改为 public（用户已请求好友注册、邀请、共同编辑）。权限依然由 Supabase 团队检查控制，不公开云端战术。Native Sites 返回 succeeded。本轮用户明确确认朋友已经能注册、加入团队并编辑；双会话锁、云端历史 / 回收站、断网和成员撤销仍没有单独确认。v0.6.1 发布结果见交付记录。
@@ -77,7 +77,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Auth schema 为模拟，DOM 替身不是浏览器；不是 GoTrue / 真实双账号 / 双连接并发 E2E。不能把自动测试当好友流程已验收。
 - 本机整合首页 HTTP 200；云端 RPC 公钥匿名诊断返回 42501，证明函数已存在且不允许匿名执行，不证明真实成员全流程已验收。
 - 用户实际注册、团队创建与 SQL 成功是用户报告；本轮又明确确认朋友可注册、加入团队并编辑。没有读取正式战术或扩展成剩余权限 / 网络场景全流程已验收。
-- 本轮浏览器：IAB 不可用，Chrome 缺少 codex app-server，停止重试；未操作用户正式战术，实际点击 / 排版 / 手机验收待完成。
+- v0.6 实施时浏览器：IAB 不可用，Chrome 缺少 codex app-server，停止重试。本轮没有重复尝试或操作用户正式战术；代理实际点击 / 排版 / 手机验收仍未完成，基础好友流程由用户反馈确认。
 - 旧版已验证交互及用户反馈见 Git 历史（v0.1—v0.5）；原模型 / 存储 / 回收站回归继续保留。
 
 ## 遇到的问题与解决
@@ -131,3 +131,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Deployment：`appgdep_6ac2139b1afc8191ab7ee7efc5980d43`，2026-10-04 16:51（Asia/Shanghai）返回 `succeeded` 与上方完整 URL。访问设置已成功改为 public。没有另建 Site、收费资源或上传用户旧战术。
 - 没有为了验证发布而抓取线上网址；终态由 Sites 确认。浏览器连接不可用；后来好友基础流程由用户确认。原先用户启动的 4175 预览已按其明确要求停止；使用公网网站无需重开终端，本机开发按需启动。
 - 公钥值只进入被忽略的公共构建配置，不进入 GitHub 源码；网站归档必须包含该浏览器配置，不能漏配或放管理员密钥。
+
+## v0.6.1 本轮交付
+
+- 实现提交：`5a44b2cdfdcb3899cca1cb916b8b2641937b8a70`。GitHub 普通 HTTP/2 推送报 `Error in the HTTP2 framing layer`；临时 `git -c http.version=HTTP/1.1 push origin main` 成功快进到同一提交，没有强推或修改持久 Git 配置。随后仅追加本发布记录并推送文档，不改变已发布产品代码。
+- 语法检查、76 项自动测试、整合版构建及公共配置安全校验通过。没有提交 env 值、管理密钥或构建目录；Git 中只保留无值配置模板。
+- 同一 Sites 源库已同步上述提交；归档 `/private/tmp/cs2-tactic-book-v061.tar.gz`，30 文件 / 1853440 字节，SHA-256 `92ad738e145ee4ff8b64153d5a836ad905b10fc0c52b42cbe850171f74786db0`。
+- Saved version 7：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_027d754c20088191b6f0aaeec109fa15`。Deployment：`appgdep_6ac23b6abdd08191a7218b76769eb4af`，2026-10-04 19:41（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 访问范围。
+- 发布时短期源库凭据过期，按同一 Site 续签后成功；凭据仅经隐藏 stdin 传入，未写日志 / 文件 / remote。没有新增数据库迁移、重建团队、收费资源、自动上传旧战术或改 Supabase Auth 设置。
+- 本轮未启动本机预览；复核 4173 / 4175 无监听。使用公网网站不需要电脑终端持续运行。未为确认部署而抓取线上 URL，终态由 Sites 原生结果确认。
