@@ -4,6 +4,7 @@ import { connectCollaboration, invitationLink } from './client.js';
 const app = document.querySelector('#app'), account = document.querySelector('#account'), notice = document.querySelector('#notice');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const base = new URL('/', location.href).href;
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname);
 const incoming = new URLSearchParams(location.hash.slice(1)).get('invite');
 let pendingInvite = /^[0-9a-f]{64}$/.test(incoming ?? '') ? incoming : '';
 // Remove a bearer invitation from the address bar before doing any remote request.
@@ -138,7 +139,10 @@ document.addEventListener('click', event => {
         if (!closeEditor()) return;
         await api.signOut(); ++loadGeneration; user = null; teams = []; selected = null; members = []; invitations = []; issued = null; render(); message('已退出此设备的账号。'); break;
       case 'join': selected = await api.redeemInvite(pendingInvite); pendingInvite = ''; issued = null; await load(); message('已加入团队。'); break;
-      case 'invite': { const next = await api.createInvite(selected); await load(); issued = next; render(); message('邀请已创建，请复制并发送给一位队员。'); break; }
+      case 'invite': {
+        if (localPreview) throw Error('当前是本机预览，127.0.0.1 / localhost 链接不能发给朋友。请打开已发布的公网网站，登录同一账号后创建邀请；无需重建团队。');
+        const next = await api.createInvite(selected); await load(); issued = next; render(); message('邀请已创建，请复制并发送给一位队员。'); break;
+      }
       case 'copy-invite':
         try { await navigator.clipboard.writeText(invitationLink(base, issued.token)); message('邀请链接已复制。'); }
         catch { document.querySelector('#invite-link').select(); message('未能自动复制，请复制选中的邀请链接。'); }

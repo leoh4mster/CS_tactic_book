@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { invitationLink } from '../collaboration/client.js';
 
-async function harness(api, hash = '') {
+async function harness(api, hash = '', origin = 'http://127.0.0.1:4175/') {
   const elements = new Map(), handlers = new Map(), historyCalls = [];
   const node = selector => {
     if (!elements.has(selector)) elements.set(selector, { innerHTML: '', textContent: '', classList: { toggle() {} }, addEventListener() {} });
@@ -14,7 +14,7 @@ async function harness(api, hash = '') {
   const document = { querySelector: node, querySelectorAll: () => [], addEventListener: (event, callback) => handlers.set(event, callback) };
   const source = (await readFile(new URL('../collaboration/app.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '');
   const context = vm.createContext({
-    document, location: { href: 'http://127.0.0.1:4175/' + hash, hash, pathname: '/', search: '' },
+    document, location: { href: origin + hash, hash, pathname: '/', search: '' },
     history: { replaceState: (...args) => historyCalls.push(args) },
     URL, URLSearchParams, Date, FormData,
     createClient() {}, connectCollaboration: () => api, invitationLink,
@@ -22,7 +22,9 @@ async function harness(api, hash = '') {
     setTimeout: () => 1, clearTimeout() {}, window: { addEventListener() {} },
   });
   await vm.runInContext(`(async () => {${source}\nglobalThis.qa={load,render,openEditor,closeEditor,get user(){return user;},get teams(){return teams;}};})()`, context);
-  return { node, qa: context.qa, historyCalls, window: context.window };
+  return { node, qa: context.qa, historyCalls, window: context.window,
+    async click(action) { handlers.get('click')({ target: { closest: () => ({ dataset: { action }, disabled: false }) } }); await new Promise(resolve=>setImmediate(resolve)); },
+  };
 }
 
 test('unconfigured accounts cannot offer demo login and incoming bearer link is removed', async () => {
@@ -76,4 +78,24 @@ test('one team entry opens the same-origin cloud editor; logout destroys its tea
   assert.equal(h.window.__cs2Cloud.team.id,'team-A');assert.equal(h.window.__cs2Cloud.userId,'B');
   identity=null;await h.qa.load();assert.equal(h.window.__cs2Cloud,undefined);assert.equal(h.node('#editor-space').hidden,true);
   assert.equal(h.node('#tactic-editor').src,'about:blank');
+});
+
+test('loopback previews refuse to create invitations that friends cannot open',async()=>{
+  let created=0;
+  const api={user:async()=>({id:'A',email:'a@example.com'}),teams:async()=>[{id:'team-A',name:'主队',captain_id:'A',memberCount:1}],
+    members:async()=>[],invitations:async()=>[],onAuthChange(){},createInvite:async()=>{++created;throw Error('must not create');}};
+  for(const origin of ['http://127.0.0.1:4175/','http://localhost:4173/','http://[::1]:4173/']){
+    const h=await harness(api,'',origin);await h.click('invite');
+    assert.match(h.node('#notice').textContent,/本机预览/);assert.match(h.node('#notice').textContent,/无需重建团队/);
+  }
+  assert.equal(created,0);
+});
+
+test('public-site invitation creation keeps the public origin and fragment token',async()=>{
+  let created=0;const token='b'.repeat(64);
+  const api={user:async()=>({id:'A',email:'a@example.com'}),teams:async()=>[{id:'team-A',name:'主队',captain_id:'A',memberCount:1}],
+    members:async()=>[],invitations:async()=>[],onAuthChange(){},createInvite:async()=>{++created;return{id:'invite',token,expires_at:'2026-10-11T00:00:00Z'};}};
+  const h=await harness(api,'','https://example.com/');await h.click('invite');
+  assert.equal(created,1);assert.match(h.node('#app').innerHTML,new RegExp('https://example.com/#invite='+token));
+  assert.match(h.node('#notice').textContent,/邀请已创建/);
 });

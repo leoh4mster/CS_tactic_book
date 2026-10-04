@@ -38,7 +38,7 @@ function render(){
  if(cloudMode){
   document.querySelector('.team-btn small').textContent='团队空间 · 云端';
   document.querySelector('.sidebar-bottom .muted').textContent='';
-  document.querySelector('.version').textContent='团队云端 v0.6 · 非实时协作';
+  document.querySelector('.version').textContent='团队云端 v0.6.1 · 非实时协作';
   document.querySelector('.local-label').textContent='团队云端';
   document.querySelector('.footer > span').textContent='共同编辑 · 同一战术一次由一人编辑 · 未保存时请勿离开';
   document.querySelector('.heading-actions').insertAdjacentHTML('afterbegin','<button data-action="refresh">刷新云端</button><button data-action="import">导入本机备份</button>');
@@ -65,8 +65,9 @@ function storageMessage(){
 }
 function updateStorageUI(){
  if(cloudMode){
-  const status=document.querySelector('#save-status');if(status){status.textContent=storage.issue?'尚未保存 · 请处理':storage.saving?'正在保存到云端…':storage.dirty?'有未保存修改':'已保存到团队云端';status.classList.toggle('storage-error',Boolean(storage.issue||storage.dirty));}
-  document.querySelector('.app')?.classList.toggle('readonly',state.lock);
+  const status=document.querySelector('#save-status');if(status){status.textContent=storage.issue?'尚未保存 · 请处理':storage.mutating?'正在删除或恢复战术…':storage.saving?'正在保存到云端…':storage.dirty?'有未保存修改':'已保存到团队云端';status.classList.toggle('storage-error',Boolean(storage.issue||storage.dirty));}
+  document.querySelector('.app')?.classList.toggle('readonly',state.lock||storage.mutating);
+  if(storage.mutating){const lockNotice=document.querySelector('.editor > .notice');if(lockNotice)lockNotice.textContent='正在删除或恢复战术，完成前暂时只读。';}
   document.querySelectorAll('[data-task],[data-role-name],#step-name,#step-note').forEach(e=>e.readOnly=!editable());
   let notice=document.querySelector('#storage-notice');
   if(!storage.issue){notice?.remove();return;}
@@ -107,7 +108,7 @@ function exportData(){flush();download(JSON.stringify(db,null,2),`CS2战术备�
 const actions={create:()=>metadata(true),metadata:()=>metadata(false),history,team:showTeam,export:exportData,close:closeDialog,'retry-lock':acquireLock,labels:()=>{state.labels=!state.labels;render();},'add-step':()=>{if(!checkpoint())return;const s=stepFromPositions(step());current().steps.splice(state.step+1,0,s);state.step++;state.selected=null;state.routeStart=null;changed();render();toast('新步骤仅保留站位，请填写本阶段任务。');},'delete-step':()=>{if(!editable()||current().steps.length===1)return;openDialog('删除当前步骤？','<p>删除后可以通过撤销或历史恢复。</p><div class="dialog-actions"><button data-action="close">取消</button><button class="danger" id="confirm-delete-step">删除步骤</button></div>');document.querySelector('#confirm-delete-step').onclick=()=>{if(!checkpoint())return;current().steps.splice(state.step,1);state.step=Math.max(0,state.step-1);closeDialog();changed();render();};},'step-up':()=>moveStep(-1),'step-down':()=>moveStep(1),'delete-mark':()=>{if(!state.selected||!checkpoint())return;step().marks=step().marks.filter(m=>m.id!==state.selected);state.selected=null;changed();render();},undo:()=>undo(false),redo:()=>undo(true),training:async()=>{if(current()?.status!=='可用')return;flush();state.training=true;state.step=0;render();try{await document.documentElement.requestFullscreen();}catch{}},'exit-training':()=>{state.training=false;render();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});},prev:()=>switchStep(state.step-1),next:()=>switchStep(state.step+1),help:()=>openDialog('使用指南',`<div class="form-grid"><p>① 选择地图与 T / CT 阵营，创建或打开战术。</p><p>② 点击“站位”，在地图上方选择 1—5 号，再点击地图放置；路线和道具也使用当前所选角色的颜色。选择工具可以拖动标注。</p><p>③ 添加步骤仅保留当前的五人站位，任务、说明、路线、道具和文字标注都会清空。</p><p>④ 将状态改为“可用”，即可进入讲解模式，用方向键逐步展示。</p><p>⑤ “删除战术”会把整套战术移入回收站；在页面上方的“回收站”可以恢复，任务、标注和历史均保留。回收站也包含在导出的备份内。</p><p>快捷键：⌘ / Ctrl Z 撤销，Shift Z 重做，Delete 删除标注，Esc 取消路线或退出讲解。</p><p class="notice">手机以查阅为主。所有数据只保存在此浏览器，建议定期导出备份。示例战术只用于交互验证。</p><button data-action="import">导入备份</button></div>`),sources:()=>openDialog('地图素材',`<p>雷达底图来自公开游戏素材提取仓库 <a href="https://github.com/MurkyYT/cs2-map-icons" target="_blank" rel="noreferrer">MurkyYT/cs2-map-icons</a>，游戏资源版权归原权利人所有。</p><p>底图保存在本地，更新记录见 <a href="maps/sources.json" target="_blank">素材清单</a>。本原型不承诺与当前游戏补丁完全一致。</p><p>Mirage / Nuke 现有中文点位已按队伍反馈确认；其余地图的中文点位将确认后再补充。</p><p id="cache-source">Cache 使用历史底图时会单独标注。</p>`)};
 
 // A rejected delete/restore candidate never becomes the displayed library.
-async function commitCloudRecycle(build,id){await storage.commit(build(),id);db=storage.db;state.undo=[];state.redo=[];state.selected=null;state.routeStart=null;}
+async function commitCloudRecycle(build,id){await storage.commit(build,id);db=storage.db;state.undo=[];state.redo=[];state.selected=null;state.routeStart=null;}
 function commitRecycleChange(build){
  flush();
  if(storage.protected||storage.dirty)throw Error('请先处理保存异常并保存当前修改，再删除或恢复战术。');
@@ -123,7 +124,7 @@ function deleteTactic(){
  document.querySelector('#confirm-delete-tactic').onclick=async()=>{
   if(!editable()||current()?.id!==id||state.team!==teamId)return;
   try{
-   if(cloudMode)await commitCloudRecycle(()=>moveTacticToTrash(db,id,teamId),id);else commitRecycleChange(()=>moveTacticToTrash(db,id,teamId));
+   if(cloudMode)await commitCloudRecycle(book=>moveTacticToTrash(book,id,teamId),id);else commitRecycleChange(()=>moveTacticToTrash(db,id,teamId));
    closeDialog();state.id=null;state.step=0;render();acquireLock();toast('战术已移入回收站，可随时恢复。');
   }catch(error){document.querySelector('#recycle-error').textContent=error.message;}
  };
@@ -135,7 +136,7 @@ function showRecycle(){
   if(!editable())return;
   try{
    const id=button.dataset.recycleRestore,teamId=state.team;
-   if(cloudMode)await commitCloudRecycle(()=>restoreTrashedTactic(db,id,teamId),id);else commitRecycleChange(()=>restoreTrashedTactic(db,id,teamId));
+   if(cloudMode)await commitCloudRecycle(book=>restoreTrashedTactic(book,id,teamId),id);else commitRecycleChange(()=>restoreTrashedTactic(db,id,teamId));
    const restored=db.tactics.find(t=>t.id===id&&t.team===teamId);
    state.map=restored.map;state.side=restored.side;state.search='';state.status='全部状态';
    closeDialog();choose(id);toast('战术已恢复，可继续编辑。');

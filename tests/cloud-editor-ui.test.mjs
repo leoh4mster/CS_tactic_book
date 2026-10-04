@@ -32,7 +32,7 @@ async function harness(t) {
   const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
   vm.runInContext(source+'\nglobalThis.qa={actions,state,storage,get book(){return db;},changed,step};',context);
   t.after(()=>context.qa.storage.dispose());await new Promise(resolve=>setImmediate(resolve));
-  return {qa:context.qa,node,handlers,get buttons(){return restoreButtons;},get row(){return row;}};
+  return {qa:context.qa,node,handlers,bridge,get buttons(){return restoreButtons;},get row(){return row;}};
 }
 test('cloud editor uses real team data without loading local examples; tasks save and new steps only keep positions',async t=>{
   const h=await harness(t),{qa}=h;assert.equal(qa.state.lock,false);assert.equal(qa.book.teams[0].name,'真实团队');assert.equal(qa.book.tactics.length,1);
@@ -48,4 +48,18 @@ test('real cloud editor deletion and restoration reach server before replacing d
   assert.equal(h.qa.book.tactics.length,0);assert.equal(h.qa.book.trash.length,1);assert.ok(h.row.deletedAt);
   h.qa.actions.recycle();await h.buttons[0].onclick();
   assert.equal(h.qa.book.tactics.length,1);assert.equal(h.qa.book.trash.length,0);assert.equal(h.qa.state.id,id);assert.equal(h.row.deletedAt,null);
+});
+
+test('dismissing a pending delete cannot resume typing or roll the trashed tasks back',async t=>{
+  const h=await harness(t),{qa}=h,original=h.bridge.save;let finish,started;
+  const ready=new Promise(resolve=>started=resolve);let first=true;
+  h.bridge.save=async request=>{if(first){first=false;await new Promise(resolve=>{finish=resolve;started();});}return original(request);};
+  qa.step().tasks[0]='旧任务';qa.changed();const saving=qa.storage.drain();await ready;
+  qa.step().tasks[0]='新任务';qa.changed();qa.actions['delete-tactic']();
+  const deleting=h.node('#confirm-delete-tactic').onclick();assert.equal(qa.state.lock,true);
+  qa.actions.close();assert.equal(h.node('#dialog').open,false);
+  h.handlers.get('input')({target:{id:'',dataset:{task:'0'},value:'不应被接受的输入',matches:()=>true}});
+  assert.equal(qa.step().tasks[0],'新任务');
+  finish();await saving;await deleting;
+  assert.equal(qa.book.trash[0].tactic.steps[0].tasks[0],'新任务');assert.equal(h.row.tactic.steps[0].tasks[0],'新任务');
 });

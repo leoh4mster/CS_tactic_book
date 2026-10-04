@@ -62,11 +62,11 @@ test('active teammate lease is readonly; stale acquisitions never replace anothe
   assert.equal(s.active,null);assert.equal(s.editable(f.tactic.id),false);
 });
 test('cloud recycle candidate only appears after acknowledgement, and retry completes a lost delete',async t=>{
-  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);const book=s.load();const candidate=moveTacticToTrash(book,f.tactic.id,f.bridge.team.id);
-  f.fail='after';await assert.rejects(s.commit(candidate,f.tactic.id),/lost response/);
+  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);const book=s.load();
+  f.fail='after';await assert.rejects(s.commit(current=>moveTacticToTrash(current,f.tactic.id,f.bridge.team.id),f.tactic.id),/lost response/);
   assert.equal(book.tactics.length,1);assert.equal(book.trash.length,0);assert.equal(s.dirty,true);
   assert.equal(await s.retry(),true);assert.equal(s.load().tactics.length,0);assert.equal(s.load().trash.length,1);
-  const restored=restoreTrashedTactic(s.load(),f.tactic.id,f.bridge.team.id);await s.commit(restored,f.tactic.id);
+  await s.commit(book=>restoreTrashedTactic(book,f.tactic.id,f.bridge.team.id),f.tactic.id);
   assert.equal(s.load().tactics.length,1);assert.equal(s.load().trash.length,0);
 });
 test('refresh refuses dirty drafts and explicit import copies only chosen source team',async t=>{
@@ -76,4 +76,50 @@ test('refresh refuses dirty drafts and explicit import copies only chosen source
   const n=await s.importCopies(source,f.bridge.team.id);assert.equal(n,1);const imported=f.calls.at(-1);
   assert.notEqual(imported.id,f.tactic.id);assert.equal(imported.document.team,f.bridge.team.id);assert.equal(imported.version,0);
   assert.equal(f.calls.some(request=>request.document.title==='不可上传'),false);
+});
+
+test('a delayed refresh never replaces tasks typed while its list request was pending',async t=>{
+  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);
+  const book=s.load(),baseline=copy(s.baseline.get(f.tactic.id));let finish;
+  f.bridge.list=()=>new Promise(resolve=>finish=resolve);
+  const refreshing=s.refresh();
+  book.tactics[0].steps[0].tasks[0]='刷新期间输入的一号任务';s.markDirty();s.save(book);
+  finish([copy(f.row)]);
+  await assert.rejects(refreshing,/刷新期间内容已变化/);
+  assert.equal(s.load(),book);assert.deepEqual(s.baseline.get(f.tactic.id),baseline);
+  assert.equal(s.pending.get(f.tactic.id).record.tactic.steps[0].tasks[0],'刷新期间输入的一号任务');
+  book.tactics[0].steps[0].tasks[1]='继续输入的二号任务';s.save(book);await s.drain();
+  assert.deepEqual(f.row.tactic.steps[0].tasks.slice(0,2),['刷新期间输入的一号任务','继续输入的二号任务']);
+});
+
+test('refresh rejects a stale list even when intervening edits are already acknowledged',async t=>{
+  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);
+  const stale=copy(f.row);let finish;f.bridge.list=()=>new Promise(resolve=>finish=resolve);
+  const refreshing=s.refresh(),book=s.load();book.tactics[0].title='刷新期间已保存';s.markDirty();s.save(book);await s.drain();
+  assert.equal(s.dirty,false);assert.equal(s.saving,false);
+  finish([stale]);await assert.rejects(refreshing,/刷新期间内容已变化/);
+  assert.equal(s.load().tactics[0].title,'刷新期间已保存');assert.equal(s.baseline.get(f.tactic.id).version,2);
+});
+
+test('delete waits for the latest save before building a candidate and freezes further edits',async t=>{
+  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);const book=s.load();
+  let finish,started;const ready=new Promise(resolve=>started=resolve);
+  f.saveHook=()=>new Promise(resolve=>{finish=resolve;started();});
+  book.tactics[0].steps[0].tasks[0]='确认前任务';s.save(book);const saving=s.drain();await ready;
+  // Already-accepted newer input must survive acknowledgement of the old request.
+  book.tactics[0].steps[0].tasks[0]='刚输入的新任务';s.save(book);
+  let built=false;const deleting=s.commit(current=>{built=true;return moveTacticToTrash(current,f.tactic.id,f.bridge.team.id);},f.tactic.id);
+  assert.equal(built,false);assert.equal(s.mutating,true);assert.equal(s.editable(f.tactic.id),false);assert.equal(s.save(book),false);
+  await assert.rejects(s.commit(current=>current,f.tactic.id),/勿重复/);
+  f.saveHook=null;finish();await saving;await deleting;
+  assert.equal(built,true);assert.equal(f.calls.length,3);assert.equal(f.calls[2].deleted,true);
+  assert.equal(f.calls[2].document.steps[0].tasks[0],'刚输入的新任务');
+  assert.equal(s.load().trash[0].tactic.steps[0].tasks[0],'刚输入的新任务');assert.equal(s.mutating,false);
+});
+
+test('a failed delete unfreezes the view without displaying an unacknowledged candidate',async t=>{
+  const f=fixture(t),s=f.store;await s.acquire(f.tactic.id);const book=s.load();f.fail='before';
+  await assert.rejects(s.commit(current=>moveTacticToTrash(current,f.tactic.id,f.bridge.team.id),f.tactic.id),/offline/);
+  assert.equal(s.mutating,false);assert.equal(s.load(),book);assert.equal(book.tactics.length,1);assert.equal(book.trash.length,0);
+  assert.equal(s.dirty,true);f.fail=null;assert.equal(await s.retry(),true);assert.equal(s.load().trash.length,1);
 });

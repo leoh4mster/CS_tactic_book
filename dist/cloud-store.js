@@ -11,7 +11,7 @@ export class CloudBookStore {
   constructor(bridge) {
     this.bridge = bridge; this.session = uid(); this.baseline = new Map(); this.pending = new Map();
     this.leases = new Map(); this.protected = false; this.dirty = false; this.issue = null;
-    this.saving = false; this.disposed = false; this.timer = null; this.active = null; this.generation = 0;
+    this.saving = false; this.mutating = false; this.disposed = false; this.timer = null; this.active = null; this.generation = 0; this.contentRevision = 0;
     this.onchange = () => {}; this.onrows = () => {}; this.onlock = () => {};
     this.db = this.book(bridge.rows); this.adopt(bridge.rows);
     this.heartbeat = setInterval(() => this.renew(), 20000);
@@ -32,8 +32,9 @@ export class CloudBookStore {
   }
   adopt(rows) { for (const row of rows) this.baseline.set(row.tactic.id, copy(row)); }
   load() { return this.db; }
-  markDirty() { this.dirty = true; }
-  editable(id) {
+  markDirty() { this.dirty = true; ++this.contentRevision; }
+  editable(id) { return !this.mutating && this.holdsLease(id); }
+  holdsLease(id) {
     if (this.disposed || this.protected) return false;
     if (!id) return true;
     const lease = this.leases.get(id);
@@ -44,15 +45,15 @@ export class CloudBookStore {
     for (const record of records(db)) {
       const id = record.tactic.id, base = this.baseline.get(id), previous = this.pending.get(id);
       if ((!base || signature(base) !== signature(record)) || previous) {
-        if (!this.editable(id)) throw Object.assign(Error('编辑权已失效，修改仍在当前页面；请导出后重新申请编辑。'), { code: '55P03' });
+        if (!this.holdsLease(id)) throw Object.assign(Error('编辑权已失效，修改仍在当前页面；请导出后重新申请编辑。'), { code: '55P03' });
         const revision = (previous?.revision || 0) + 1;
         this.pending.set(id, { record: copy(record), revision, request: previous?.request ?? null, requestRevision: previous?.requestRevision ?? null });
       }
     }
-    this.db = db; this.dirty = this.pending.size > 0;
+    this.db = db; this.dirty = this.pending.size > 0; ++this.contentRevision;
   }
   save(db) {
-    if (this.disposed) return false;
+    if (this.disposed || this.mutating) return false;
     try {
       this.stage(db); this.issue = null;
       clearTimeout(this.timer); this.timer = setTimeout(() => this.drain(), 700);
@@ -104,6 +105,7 @@ export class CloudBookStore {
     if (trashed >= 0) this.db.trash.splice(trashed, 1);
     if (row.deletedAt == null) this.db.tactics.push(copy(row.tactic));
     else this.db.trash.push({ tactic: copy(row.tactic), deletedAt: row.deletedAt });
+    ++this.contentRevision;
   }
   async acquire(id, force = false) {
     if (!force && id === this.active && this.editable(id) && !this.issue) { this.onlock(false); return; }
@@ -169,28 +171,45 @@ export class CloudBookStore {
     return ok && !this.issue;
   }
   async refresh() {
+    if (this.mutating) throw Error('正在删除或恢复战术，请等待操作完成。');
     if (this.dirty || this.saving) throw Error('当前有未保存修改，请先重试保存或导出备份，再重新读取。');
-    const generation = this.generation, rows = await this.bridge.list();
+    const generation = this.generation, revision = this.contentRevision, rows = await this.bridge.list();
     if (this.disposed || generation !== this.generation) return;
+    // A draft may have been edited AND acknowledged while list() was pending.
+    // Dirty alone cannot distinguish that from an unchanged page.
+    if (this.dirty || this.saving || this.mutating || revision !== this.contentRevision) throw Error('刷新期间内容已变化，已保留当前内容；请稍后再刷新。');
     this.db = this.book(rows); this.baseline.clear(); this.adopt(rows); this.issue = null; this.onrows(this.db);
     await this.acquire(this.active, true);
   }
-  async commit(candidate, id) {
-    if (!(await this.drain()) || this.dirty || this.issue) throw Error('请先保存或导出当前草稿，再删除或恢复战术。');
-    if (!this.editable(id)) {
-      const row = await this.bridge.acquire(id, this.session);
-      if (!row.acquired) throw Error('此战术正在由队友编辑，请稍后重试。');
-      if (row.version !== this.baseline.get(id)?.version) { await this.bridge.release(id, this.session); throw Error('战术版本已变化，请刷新后重新操作。'); }
-      this.leases.set(id, { until: Date.now() + 85000 });
+  async commit(buildCandidate, id) {
+    if (this.disposed || this.mutating) throw Error('操作正在进行或页面已关闭，请勿重复操作。');
+    // Freeze edits even if the confirmation dialog is dismissed while waiting.
+    // Build from the acknowledged book, not a pre-drain snapshot.
+    this.mutating = true; this.onlock(true); this.onchange();
+    try {
+      if (!(await this.drain()) || this.dirty || this.issue) throw Error('请先保存或导出当前草稿，再删除或恢复战术。');
+      if (this.disposed) throw Error('页面已关闭，操作已停止。');
+      if (!this.holdsLease(id)) {
+        const row = await this.bridge.acquire(id, this.session);
+        if (this.disposed) { if (row.acquired) await this.bridge.release(id, this.session).catch(() => {}); throw Error('页面已关闭，操作已停止。'); }
+        if (!row.acquired) throw Error('此战术正在由队友编辑，请稍后重试。');
+        if (row.version !== this.baseline.get(id)?.version) { await this.bridge.release(id, this.session); throw Error('战术版本已变化，请刷新后重新操作。'); }
+        this.leases.set(id, { until: Date.now() + 85000 });
+      }
+      const old = this.db; this.stage(buildCandidate(this.db)); this.db = old;
+      const ok = await this.drain();
+      if (!ok) throw Error(this.issue?.message || '操作尚未确认，请重试保存；不要重复创建操作。');
+      // drain() installs only acknowledged rows into the current book. Never
+      // swap in the whole candidate after awaiting another network request.
+      this.onrows(this.db);
+      if (id !== this.active) await this.release(id);
+    } finally {
+      this.mutating = false;
+      if (!this.disposed) { this.onlock(Boolean(this.active && !this.editable(this.active))); this.onchange(); }
     }
-    // Stage the candidate without displaying it until the server acknowledges.
-    const old = this.db; this.stage(candidate); this.db = old;
-    const ok = await this.drain();
-    if (!ok) throw Error(this.issue?.message || '操作尚未确认，请重试保存；不要重复创建操作。');
-    this.db = candidate; this.replaceRow(this.baseline.get(id)); this.onrows(this.db);
-    if (id !== this.active) await this.release(id);
   }
   async create(tactic) {
+    if (this.disposed || this.mutating) throw Error('请等待当前操作完成，再创建战术。');
     const request = { id: tactic.id, session: this.session, version: 0, document: body(tactic), deleted: false, operation: uid() };
     let row;
     try { row = await this.bridge.save(request); }
@@ -203,6 +222,7 @@ export class CloudBookStore {
     this.onchange(); return row;
   }
   async importCopies(book, sourceTeamId, progress = () => {}) {
+    if (this.disposed || this.mutating) throw Error('请等待当前操作完成，再导入。');
     if (this.dirty || this.saving) throw Error('请先处理未保存修改，再导入。');
     const selected = records(book).filter(record => record.tactic.team === sourceTeamId);
     // Each copied ID stays stable throughout retries in this invocation.
