@@ -114,35 +114,44 @@ test('Ancient page uses the confirmed VIP baseline with later movement isolated 
   assert.equal(dust2Candidates[0].x,795);assert.equal(infernoCandidates[11].x,911);
 });
 
-test('Anubis keeps all twelve confirmed names and only unconfirmed review positions',()=>{
-  assert.deepEqual(anubisCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','中路','中门','桥上','水下','A 大','B 外','A 连接','B 连接']);
+test('Anubis review baseline matches twelve confirmed positions and corrected names',()=>{
+  assert.deepEqual(anubisCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','B连','中门','中路','A水','A 大','B 外','A 连接','黑屋']);
   assert.deepEqual(anubisCandidates.map(point=>point.number),Array.from({length:12},(_,index)=>index+1));
   assert.ok(anubisCandidates.every(point=>point.nameConfirmed===true));
   for(const point of anubisCandidates){assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);}
   assert.equal(new Set(anubisCandidates.map(point=>`${point.x},${point.y}`)).size,12);
-  assert.equal(reviewMaps.Anubis.positionsConfirmed,false);assert.equal(callouts.Anubis,undefined);
+  assert.equal(reviewMaps.Anubis.positionsConfirmed,true);
+  assert.deepEqual(callouts.Anubis.upper,anubisCandidates.map(point=>[point.x,point.y,point.name]));
 });
 
-test('Anubis feedback never treats copied or adjusted candidates as confirmed positions',()=>{
+test('Anubis feedback distinguishes confirmed baseline from later unconfirmed adjustments',()=>{
   const initial=reviewText(anubisCandidates,'Anubis');
-  assert.match(initial,/名称已确认，候选位置尚未确认/);assert.match(initial,/10\. B 外：x=240, y=615/);
+  assert.match(initial,/与已确认基准一致/);assert.match(initial,/5\. B连：x=465, y=410/);
+  assert.match(initial,/7\. 中路：x=515, y=545/);assert.match(initial,/8\. A水：x=700, y=520/);
+  assert.match(initial,/12\. 黑屋：x=415, y=585/);
+  assert.doesNotMatch(initial,/尚未确认/);
   const adjusted=reviewText(anubisCandidates.map(point=>({...point,x:point.x+1})),'Anubis');
-  assert.match(adjusted,/本页临时调整，位置尚未确认/);
-  for(const text of [initial,adjusted])assert.doesNotMatch(text,/与已确认基准一致|B 大|名称待确认/);
+  assert.match(adjusted,/本页临时调整，尚未确认/);assert.doesNotMatch(adjusted,/与已确认基准一致/);
+  for(const text of [initial,adjusted])assert.doesNotMatch(text,/桥上|水下|B 连接|B 大|名称待确认/);
 });
 
-test('Anubis page displays bridge and water context with isolated movement, copy and reset',async()=>{
+test('Anubis page keeps corrected names and confirmed anchors isolated from page movement',async()=>{
   let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Anubis');
   const initial=reviewText(anubisCandidates,'Anubis');
   assert.equal(h.document.title,'Anubis 点位核对 · CS2 战术本');assert.equal(h.node('#review-image').attributes.href,'maps/anubis.png');
   assert.match(h.node('#review-batch').textContent,/12 个点位/);
-  assert.match(h.node('#review-boundary').textContent,/12 个名称已确认/);assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
-  h.clickMap(0,0,{dataset:{point:'7'}});assert.match(h.node('#review-point-description').textContent,/上层桥面/);
-  h.clickMap(0,0,{dataset:{point:'8'}});assert.match(h.node('#review-point-description').textContent,/较低的水路/);
+  assert.match(h.node('#review-boundary').textContent,/已加入正式战术地图/);
+  assert.doesNotMatch(h.node('#point-list').innerHTML,/桥上|水下|B 连接|B 大/);
+  for(const [number,name,x,y] of [[5,'B连',465,410],[7,'中路',515,545],[8,'A水',700,520],[12,'黑屋',415,585]]){
+    h.clickMap(0,0,{dataset:{point:String(number)}});assert.equal(h.node('#selected-point').textContent,`${number}. ${name}`);
+    assert.equal(h.node('#point-x').value,x);assert.equal(h.node('#point-y').value,y);
+    assert.equal(h.node('#review-point-description').textContent,'');
+  }
   h.clickMap(0,0,{dataset:{point:'10'}});assert.equal(h.node('#selected-point').textContent,'10. B 外');
   h.clickMap(250,620);await h.node('#copy-feedback').handlers.click();assert.match(copied,/10\. B 外：x=250, y=620/);
-  assert.match(copied,/位置尚未确认/);assert.equal(anubisCandidates[9].x,240);assert.equal(callouts.Anubis,undefined);
-  h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.match(copied,/本页临时调整，尚未确认/);assert.equal(anubisCandidates[9].x,240);
+  assert.deepEqual(callouts.Anubis.upper[9],[240,615,'B 外']);
+  h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);assert.match(h.node('#review-status').textContent,/已确认基准/);
   assert.deepEqual(callouts.Ancient.upper[6],[471,267,'VIP']);assert.equal(infernoCandidates[11].x,911);assert.equal(dust2Candidates[0].x,795);
 });
 

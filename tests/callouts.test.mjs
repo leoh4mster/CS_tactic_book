@@ -38,6 +38,17 @@ test('Ancient includes exactly eleven confirmed anchors with user-renamed and mo
   assert.ok(!callouts.Ancient.upper.some(point => ['红房','神庙','B 洞'].includes(point[2])));
 });
 
+test('Anubis preserves twelve confirmed positions with the four exact user-corrected names', () => {
+  assert.deepEqual(callouts.Anubis.upper, [
+    [745,265,'A 点'],[330,495,'B 点'],[500,915,'匪家'],
+    [415,220,'警家'],[465,410,'B连'],[505,348,'中门'],
+    [515,545,'中路'],[700,520,'A水'],[810,395,'A 大'],
+    [240,615,'B 外'],[610,380,'A 连接'],[415,585,'黑屋'],
+  ]);
+  assert.ok(!callouts.Anubis.upper.some(point => ['桥上','水下','B 连接','B 大'].includes(point[2])));
+  assert.equal(callouts.Anubis.upper.filter(point => point[2] === '中路').length,1);
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -55,5 +66,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 49);
+  assert.equal(count, 61);
 });

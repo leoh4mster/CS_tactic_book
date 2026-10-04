@@ -46,30 +46,28 @@ export const ancientCandidates = [
   { number: 11, name: 'B 坡', x: 810, y: 575, nameConfirmed: true },
 ];
 
-// All twelve names confirmed on 2026-10-05, including the team's "B 外".
-// Every position is a review-only proposal, not an official editor callout.
+// Review-page copy of twelve anchors confirmed on 2026-10-05.
+// Four names corrected with all coordinates unchanged; future edits are unconfirmed.
 export const anubisCandidates = [
   { number: 1, name: 'A 点', x: 745, y: 265, nameConfirmed: true },
   { number: 2, name: 'B 点', x: 330, y: 495, nameConfirmed: true },
   { number: 3, name: '匪家', x: 500, y: 915, nameConfirmed: true },
   { number: 4, name: '警家', x: 415, y: 220, nameConfirmed: true },
-  { number: 5, name: '中路', x: 465, y: 410, nameConfirmed: true },
+  { number: 5, name: 'B连', x: 465, y: 410, nameConfirmed: true },
   { number: 6, name: '中门', x: 505, y: 348, nameConfirmed: true },
-  { number: 7, name: '桥上', x: 515, y: 545, nameConfirmed: true,
-    description: '核对的是上层桥面的文字锚点，不是桥下水路；这张合成底图没有独立楼层切换。位置仍待你核对。' },
-  { number: 8, name: '水下', x: 700, y: 520, nameConfirmed: true,
-    description: '核对的是较低的水路。为与桥上编号区分，候选圆心暂放右侧可见水面，不代表整个区域边界；可移动到你认为合适的文字位置。' },
+  { number: 7, name: '中路', x: 515, y: 545, nameConfirmed: true },
+  { number: 8, name: 'A水', x: 700, y: 520, nameConfirmed: true },
   { number: 9, name: 'A 大', x: 810, y: 395, nameConfirmed: true },
   { number: 10, name: 'B 外', x: 240, y: 615, nameConfirmed: true },
   { number: 11, name: 'A 连接', x: 610, y: 380, nameConfirmed: true },
-  { number: 12, name: 'B 连接', x: 415, y: 585, nameConfirmed: true },
+  { number: 12, name: '黑屋', x: 415, y: 585, nameConfirmed: true },
 ];
 
 export const reviewMaps = {
   Dust2: { points: dust2Candidates, image: 'maps/dust2.png', positionsConfirmed: true },
   Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
   Ancient: { points: ancientCandidates, image: 'maps/ancient.png', positionsConfirmed: true },
-  Anubis: { points: anubisCandidates, image: 'maps/anubis.png', positionsConfirmed: false },
+  Anubis: { points: anubisCandidates, image: 'maps/anubis.png', positionsConfirmed: true },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.
