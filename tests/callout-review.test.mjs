@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { dust2Candidates, infernoCandidates, reviewMaps, reviewMapName, reviewText } from '../dist/callout-candidates.js';
+import { dust2Candidates, infernoCandidates, ancientCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
 import { callouts } from '../dist/callouts.js';
 
 async function harness(clipboard, search = '') {
@@ -18,7 +18,7 @@ async function harness(clipboard, search = '') {
   };
   const source = (await readFile(new URL('../dist/callout-review.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '');
   const document = { querySelector: node, querySelectorAll: () => [], title: '' };
-  const context = vm.createContext({ reviewMaps, reviewMapName, reviewText, location: { search }, document,
+  const context = vm.createContext({ reviewMaps, reviewMapName, reviewPointLabel, reviewText, location: { search }, document,
     navigator: { clipboard }, DOMPoint: class { constructor(x,y){this.x=x;this.y=y;} matrixTransform(){return this;} },
   });
   vm.runInContext(source, context);
@@ -67,8 +67,49 @@ test('Inferno review baseline matches all twelve user-confirmed names and positi
 
 test('map queries select bundled data only and invalid values retain the Dust2 baseline',()=>{
   assert.equal(reviewMapName('?map=Inferno'),'Inferno');assert.equal(reviewMapName('?map=inferno'),'Inferno');
-  for(const search of ['', '?map=Ancient', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
+  assert.equal(reviewMapName('?map=Ancient'),'Ancient');assert.equal(reviewMapName('?map=ancient'),'Ancient');
+  for(const search of ['', '?map=Anubis', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
   assert.throws(()=>reviewText([], '__proto__'),/Unsupported review map/);
+});
+
+test('Ancient review retains ten confirmed names, one pending name and no official callouts',()=>{
+  assert.deepEqual(ancientCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','中路','甜甜圈','红房','A 厅','遗迹','黑屋','B 坡']);
+  assert.deepEqual(ancientCandidates.map(point=>point.number),Array.from({length:11},(_,index)=>index+1));
+  assert.equal(ancientCandidates.filter(point=>point.nameConfirmed).length,10);
+  assert.deepEqual(ancientCandidates.filter(point=>point.nameConfirmed===false).map(point=>point.number),[7]);
+  for(const point of ancientCandidates){assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);}
+  assert.equal(new Set(ancientCandidates.map(point=>`${point.x},${point.y}`)).size,11);
+  assert.equal(reviewMaps.Ancient.positionsConfirmed,false);assert.equal(callouts.Ancient,undefined);
+});
+
+test('Ancient feedback keeps the pending name and positions unconfirmed before and after adjustment',()=>{
+  for(const points of [ancientCandidates,ancientCandidates.map(point=>({...point,x:point.x+1}))]){
+    const text=reviewText(points,'Ancient');
+    assert.match(text,/7号名称及全部候选位置尚未确认/);
+    assert.match(text,/7\. 红房（名称待确认）：x=/);
+    assert.doesNotMatch(text,/与已确认基准一致|名称已确认/);
+  }
+  assert.match(reviewText(ancientCandidates.map(point=>({...point,x:point.x+1})),'Ancient'),/本页临时调整/);
+});
+
+test('Ancient page selects pending room first and copy, movement and reset never approve it',async()=>{
+  let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Ancient');
+  const initial=reviewText(ancientCandidates,'Ancient');
+  assert.equal(h.document.title,'Ancient 点位核对 · CS2 战术本');
+  assert.equal(h.node('#review-image').attributes.href,'maps/ancient.png');
+  assert.match(h.node('#review-boundary').textContent,/10 个名称已确认/);
+  assert.match(h.node('#review-boundary').textContent,/7号“红房”的名称及全部圆心位置尚待核对/);
+  assert.match(h.node('#selected-point').textContent,/7\. 红房（名称待确认）/);
+  assert.match(h.node('#review-point-description').textContent,/中路上方/);
+  assert.match(h.node('#point-list').innerHTML,/名称待确认/);assert.match(h.node('#review-markers').innerHTML,/name-pending/);
+  h.clickMap(540,360);await h.node('#copy-feedback').handlers.click();
+  assert.match(copied,/7\. 红房（名称待确认）：x=540, y=360/);assert.match(copied,/全部候选位置尚未确认/);
+  assert.match(h.node('#review-status').textContent,/应该叫什么/);
+  h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);
+  assert.match(h.node('#selected-point').textContent,/名称待确认/);assert.match(h.node('#review-status').textContent,/初始候选/);
+  h.clickMap(0,0,{dataset:{point:'1'}});assert.equal(h.node('#review-point-description').textContent,'');
+  assert.equal(ancientCandidates[6].x,535);assert.equal(ancientCandidates[6].nameConfirmed,false);
+  assert.equal(callouts.Ancient,undefined);assert.equal(dust2Candidates[0].x,795);assert.equal(infernoCandidates[11].x,911);
 });
 
 test('Inferno review uses its own confirmed baseline, with later changes isolated from the editor',async()=>{

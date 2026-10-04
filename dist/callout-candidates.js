@@ -30,9 +30,27 @@ export const infernoCandidates = [
   { number: 12, name: '大坑', x: 911, y: 800 },
 ];
 
+// Ten names confirmed on 2026-10-05; #7's name and every position remain proposals.
+// These points are review-only and are not official editor callouts.
+export const ancientCandidates = [
+  { number: 1, name: 'A 点', x: 300, y: 260, nameConfirmed: true },
+  { number: 2, name: 'B 点', x: 745, y: 410, nameConfirmed: true },
+  { number: 3, name: '匪家', x: 480, y: 865, nameConfirmed: true },
+  { number: 4, name: '警家', x: 505, y: 150, nameConfirmed: true },
+  { number: 5, name: '中路', x: 470, y: 510, nameConfirmed: true },
+  { number: 6, name: '甜甜圈', x: 307, y: 460, nameConfirmed: true },
+  { number: 7, name: '红房', x: 535, y: 355, nameConfirmed: false,
+    description: '这是我暂指的中路上方、靠警家方向的室内房间，位置也待核对。请告诉我你们对这里的叫法；如果不应单列，也请指出。' },
+  { number: 8, name: 'A 厅', x: 180, y: 470, nameConfirmed: true },
+  { number: 9, name: '遗迹', x: 330, y: 160, nameConfirmed: true },
+  { number: 10, name: '黑屋', x: 615, y: 530, nameConfirmed: true },
+  { number: 11, name: 'B 坡', x: 810, y: 575, nameConfirmed: true },
+];
+
 export const reviewMaps = {
   Dust2: { points: dust2Candidates, image: 'maps/dust2.png', positionsConfirmed: true },
   Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
+  Ancient: { points: ancientCandidates, image: 'maps/ancient.png', positionsConfirmed: false },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.
@@ -41,16 +59,23 @@ export function reviewMapName(search = '') {
   return Object.keys(reviewMaps).find(name => name.toLowerCase() === requested?.toLowerCase()) ?? 'Dust2';
 }
 
+export function reviewPointLabel(point) {
+  return `${point.name}${point.nameConfirmed === false ? '（名称待确认）' : ''}`;
+}
+
 export function reviewText(points, mapName = 'Dust2') {
   if (!Object.hasOwn(reviewMaps, mapName)) throw new Error('Unsupported review map');
   const review = reviewMaps[mapName];
   const matchesBaseline = points.length === review.points.length && points.every(point =>
     review.points.some(base => base.number === point.number && base.name === point.name && base.x === point.x && base.y === point.y)
   );
-  const label = review.positionsConfirmed
+  const pendingNames = review.points.filter(point => point.nameConfirmed === false);
+  const label = pendingNames.length
+    ? `${matchesBaseline ? '' : '本页临时调整，'}${pendingNames.map(point => `${point.number}号`).join('、')}名称及全部候选位置尚未确认`
+    : review.positionsConfirmed
     ? (matchesBaseline ? '与已确认基准一致' : '本页临时调整，尚未确认')
     : (matchesBaseline ? '名称已确认，候选位置尚未确认' : '本页临时调整，位置尚未确认');
   return `${mapName} 第1批位置反馈（${label}）\n` + points.map(point =>
-    `${point.number}. ${point.name}：x=${point.x}, y=${point.y}`
+    `${point.number}. ${reviewPointLabel(point)}：x=${point.x}, y=${point.y}`
   ).join('\n');
 }

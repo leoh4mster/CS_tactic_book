@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="查看 Dust2 与 Inferno 已确认的点位基准编号图；本页临时调整不会修改团队战术。">
+  <meta name="description" content="查看 Dust2、Inferno 已确认基准及 Ancient 待核对编号图；本页临时调整不会修改团队战术。">
   <title>Dust2 点位核对 · CS2 战术本</title>
   <link rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="callout-review.css">
@@ -16,6 +16,7 @@
     <nav class="review-nav" aria-label="核对地图">
       <a href="callout-review.html" data-review-map="Dust2" aria-current="page">Dust2 · 已确认基准</a>
       <a href="callout-review.html?map=Inferno" data-review-map="Inferno">Inferno · 已确认基准</a>
+      <a href="callout-review.html?map=Ancient" data-review-map="Ancient">Ancient · 名称 / 位置待核对</a>
     </nav>
     <h1><span id="review-map-name">Dust2</span> <small id="review-batch">第 1 批 · 9 个点位</small></h1>
     <p id="review-boundary" class="boundary">这些名称与基准位置已确认，并已加入正式战术地图。圆心是文字锚点，不代表整个区域边界；本页后续调整仍需重新确认。</p>
@@ -34,6 +35,7 @@
         <div id="point-list" class="point-list"></div>
         <div class="coordinate-editor">
           <h3 id="selected-point">选择点位</h3>
+          <p id="review-point-description" class="boundary"></p>
           <div class="coordinates">
             <label for="point-x">X <input id="point-x" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>
             <label for="point-y">Y <input id="point-y" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>

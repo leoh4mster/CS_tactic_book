@@ -1,9 +1,10 @@
-import { reviewMaps, reviewMapName, reviewText } from './callout-candidates.js';
+import { reviewMaps, reviewMapName, reviewPointLabel, reviewText } from './callout-candidates.js';
 
 // Deliberately page-local: no storage, auth bridge, network, or tactic writes.
 const mapName = reviewMapName(location.search);
 const review = reviewMaps[mapName];
 const points = review.points.map(point => ({ ...point }));
+const pendingNames = review.points.filter(point => point.nameConfirmed === false);
 const svg = document.querySelector('#review-map');
 const markers = document.querySelector('#review-markers');
 const list = document.querySelector('#point-list');
@@ -16,20 +17,23 @@ document.querySelector('#review-image').setAttribute('href', review.image);
 document.querySelector('#map-title').textContent = `${mapName} ${review.positionsConfirmed ? '已确认基准' : '候选位置'}编号图`;
 document.querySelector('#review-boundary').textContent = review.positionsConfirmed
   ? '这些名称与基准位置已确认，并已加入正式战术地图。圆心是文字锚点，不代表整个区域边界；本页后续调整仍需重新确认。'
-  : `这 ${points.length} 个名称已确认，圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界；请逐项检查位置。`;
+  : pendingNames.length
+    ? `${points.length - pendingNames.length} 个名称已确认，${pendingNames.map(point => `${point.number}号“${point.name}”`).join('、')}的名称及全部圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界。`
+    : `这 ${points.length} 个名称已确认，圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界；请逐项检查位置。`;
 document.querySelectorAll('[data-review-map]').forEach(link => {
   if (link.dataset.reviewMap === mapName) link.setAttribute('aria-current', 'page');
   else link.removeAttribute('aria-current');
 });
-let selected = 1;
+let selected = pendingNames[0]?.number ?? 1;
 const current = () => points.find(point => point.number === selected);
-list.innerHTML = points.map(point => `<button type="button" data-point="${point.number}" aria-pressed="false" aria-label="选择 ${point.number} 号 ${point.name}"><b>${point.number}</b>${point.name}</button>`).join('');
+list.innerHTML = points.map(point => `<button type="button" data-point="${point.number}" aria-pressed="false" aria-label="选择 ${point.number} 号 ${reviewPointLabel(point)}"><b>${point.number}</b>${point.name}${point.nameConfirmed === false ? '<span class="pending-name">名称待确认</span>' : ''}</button>`).join('');
 
 function render() {
-  // Labels are fixed, previously confirmed project data, not user HTML.
-  markers.innerHTML = points.map(point => `<g class="marker ${point.number === selected ? 'active' : ''}" data-point="${point.number}" transform="translate(${point.x} ${point.y})"><title>${point.number}. ${point.name}</title><circle r="23"/><text>${point.number}</text></g>`).join('');
+  // Labels are fixed bundled proposals/baselines, not user HTML.
+  markers.innerHTML = points.map(point => `<g class="marker ${point.number === selected ? 'active' : ''} ${point.nameConfirmed === false ? 'name-pending' : ''}" data-point="${point.number}" transform="translate(${point.x} ${point.y})"><title>${point.number}. ${reviewPointLabel(point)}</title><circle r="23"/><text>${point.number}</text></g>`).join('');
   list.querySelectorAll('button[data-point]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.point) === selected)));
-  document.querySelector('#selected-point').textContent = `${selected}. ${current().name}`;
+  document.querySelector('#selected-point').textContent = `${selected}. ${reviewPointLabel(current())}`;
+  document.querySelector('#review-point-description').textContent = current().description ?? '';
   xInput.value = current().x; yInput.value = current().y;
   feedback.value = reviewText(points, mapName);
 }
@@ -38,7 +42,7 @@ function move(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   current().x = Math.max(0, Math.min(1000, Math.round(x)));
   current().y = Math.max(0, Math.min(1000, Math.round(y)));
-  status.textContent = `${selected}. ${current().name} 已调整；请复制反馈后发回聊天。`;
+  status.textContent = `${selected}. ${reviewPointLabel(current())} 已调整；请复制反馈后发回聊天。`;
   render();
 }
 list.addEventListener('click', event => {
@@ -68,7 +72,12 @@ document.querySelector('#reset-point').addEventListener('click', () => {
 });
 document.querySelector('#copy-feedback').addEventListener('click', async () => {
   const text = reviewText(points, mapName);
-  try { await navigator.clipboard.writeText(text); status.textContent = '已复制。请发回聊天，并说明是否全部正确，或哪些编号需要改动。'; }
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = pendingNames.length
+      ? `已复制。请发回聊天核对位置，并说明${pendingNames.map(point => `${point.number}号“${point.name}”`).join('、')}应该叫什么；复制不会自动确认。`
+      : '已复制。请发回聊天，并说明是否全部正确，或哪些编号需要改动。';
+  }
   catch { feedback.focus(); feedback.select(); status.textContent = '未能自动复制，已选中反馈文字，请手动复制后发回聊天。'; }
 });
 render();
