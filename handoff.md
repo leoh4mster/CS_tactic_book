@@ -191,3 +191,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、启动本机服务、开通收费资源或做道具库。云端剩余验收按用户要求保持暂缓。下一张 Ancient 先确认约十一处名称，甜甜圈 / 红房与 A 厅 / 神庙不合并，B 洞 / 黑屋和 B 坡 / 斜坡叫法需本人确认；当前不添加 Ancient 正式标注或候选坐标。
 - GitHub 两次普通 HTTP/1.1 推送触发临时低速保护，返回 Operation too slow；连接失败不等于网站发布失败。只读 API 确认 main 仍为旧提交，改用问题 20 的同 SHA、仅快进恢复流程，不强推或改持久配置。随后仅追加本发布 / 同步结果记录，不改变已部署产品源码。
 - API 恢复已成功：实现提交 `1215e4005d8af7f4820162a8467ab64ce9bb6c80` 及发布记录提交 `20781399a42a615c07a50a12f41cb2e59e09a33e` 的 tree / commit SHA 均与本地完全相同；以 force=false 快进 main 后再次读取 GitHub，确认远端、HEAD、origin/main 一致。随后只追加这一成功记录并同步文档，不需要再次发布产品。
+
+## Ancient 名称修正与编号核对页：本轮交付
+
+- 2026-10-05，用户指定神庙 → 遗迹、B 洞 → 黑屋，其余名称正确，但明确“红房”需要先在地图上辨认。本轮记录十个名称已确认，7 号名称与全部十一处位置仍待确认，不能因为复制或重置反馈而批准。
+- 实现提交 `7407f9353a030289bde4cd9bdc0f2b26aedd937f`，已普通 HTTP/1.1 push 到 GitHub main，命令成功且本地 HEAD / origin/main 一致；没有使用 API 回退或强推。核对入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Ancient ，首页与页内导航都有入口。默认选中 7 号、虚线圈和待确认说明；十一处可选择 / 点击调整 / 重置 / 复制，只在本页内存。
+- 语法检查、87 项自动测试与整合构建通过；新增三项保护名称待确认与正式数据隔离。正式 `callouts.Ancient` 未增加，四图 38 处仍保持。复用原雷达 / SVG 工具界面，无新图片生成，不宣称浏览器或最新游戏补丁验证。
+- 同一 Sites 源库同步实现提交；归档 `/private/tmp/cs2-tactic-book-ancient-review.tar.gz`，34 文件 / 1873920 字节，SHA-256 `29a4c068a8de77baf3800df12a14b1d20ab787fb8892c3d5343723aa61cbca5a`。
+- Saved version 12：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_8d7346c9ffd481918d32aafba155e17f`；Deployment `appgdep_6ac27e48a63881919a6f7009654eb99d`，2026-10-05 00:26（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 设置，凭据只经隐藏 stdin；没有抓取线上 URL 代替原生部署终态确认。
+- 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收按用户要求暂缓。下一步只请核对 Ancient 十一处圆心并明确 7 号叫法 / 是否取消，再按用户明确反馈加入正式地图。
+- 随后只追加本发布记录并推送文档，不改变已部署产品源码；实际产品部署对应上方实现提交，不需要因 handoff 文档更新重新发布。
