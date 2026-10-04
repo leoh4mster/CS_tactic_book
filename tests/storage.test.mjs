@@ -47,7 +47,7 @@ test('malformed JSON, empty string and wrong schema stay byte-for-byte untouched
 
 test('blocked localStorage property is handled without crashing or guessing empty data', () => {
   const store = new LocalBookStore(() => { throw new Error('Access denied'); });
-  assert.equal(store.load().schema, 1);
+  assert.equal(store.load().schema, 2);
   assert.equal(store.protected, true);
   assert.equal(store.issue.kind, 'unavailable');
   assert.equal(store.save(seed()), false);

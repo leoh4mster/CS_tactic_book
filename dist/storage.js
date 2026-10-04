@@ -1,4 +1,4 @@
-import { seed, validateBackup } from './model.js';
+import { seed, validateBackup, migrateBackup } from './model.js';
 
 export const STORAGE_KEY = 'cs2-tactic-book-v1';
 export const RECOVERY_PREFIX = `${STORAGE_KEY}-recovery-`;
@@ -30,7 +30,7 @@ export class LocalBookStore {
     this.bytes = (this.baseline?.length || 0) * 2;
     if (this.baseline === null) return seed();
     try {
-      return validateBackup(JSON.parse(this.baseline));
+      return migrateBackup(JSON.parse(this.baseline));
     } catch {
       this.issue = { kind: 'corrupt' };
       return seed(); // Read-only examples. Never save these over the raw data.
@@ -108,7 +108,7 @@ export class LocalBookStore {
       return { changed: false };
     }
     try {
-      const data = validateBackup(JSON.parse(raw));
+      const data = migrateBackup(JSON.parse(raw));
       this.baseline = raw;
       this.bytes = raw.length * 2;
       this.issue = null;
