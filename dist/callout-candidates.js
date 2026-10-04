@@ -30,8 +30,8 @@ export const infernoCandidates = [
   { number: 12, name: '大坑', x: 911, y: 800 },
 ];
 
-// Ten names confirmed on 2026-10-05; #7's name and every position remain proposals.
-// These points are review-only and are not official editor callouts.
+// Review-page copy of eleven anchors confirmed on 2026-10-05.
+// #7 renamed to VIP and moved to (471, 267); future page edits are unconfirmed.
 export const ancientCandidates = [
   { number: 1, name: 'A 点', x: 300, y: 260, nameConfirmed: true },
   { number: 2, name: 'B 点', x: 745, y: 410, nameConfirmed: true },
@@ -39,18 +39,37 @@ export const ancientCandidates = [
   { number: 4, name: '警家', x: 505, y: 150, nameConfirmed: true },
   { number: 5, name: '中路', x: 470, y: 510, nameConfirmed: true },
   { number: 6, name: '甜甜圈', x: 307, y: 460, nameConfirmed: true },
-  { number: 7, name: '红房', x: 535, y: 355, nameConfirmed: false,
-    description: '这是我暂指的中路上方、靠警家方向的室内房间，位置也待核对。请告诉我你们对这里的叫法；如果不应单列，也请指出。' },
+  { number: 7, name: 'VIP', x: 471, y: 267, nameConfirmed: true },
   { number: 8, name: 'A 厅', x: 180, y: 470, nameConfirmed: true },
   { number: 9, name: '遗迹', x: 330, y: 160, nameConfirmed: true },
   { number: 10, name: '黑屋', x: 615, y: 530, nameConfirmed: true },
   { number: 11, name: 'B 坡', x: 810, y: 575, nameConfirmed: true },
 ];
 
+// All twelve names confirmed on 2026-10-05, including the team's "B 外".
+// Every position is a review-only proposal, not an official editor callout.
+export const anubisCandidates = [
+  { number: 1, name: 'A 点', x: 745, y: 265, nameConfirmed: true },
+  { number: 2, name: 'B 点', x: 330, y: 495, nameConfirmed: true },
+  { number: 3, name: '匪家', x: 500, y: 915, nameConfirmed: true },
+  { number: 4, name: '警家', x: 415, y: 220, nameConfirmed: true },
+  { number: 5, name: '中路', x: 465, y: 410, nameConfirmed: true },
+  { number: 6, name: '中门', x: 505, y: 348, nameConfirmed: true },
+  { number: 7, name: '桥上', x: 515, y: 545, nameConfirmed: true,
+    description: '核对的是上层桥面的文字锚点，不是桥下水路；这张合成底图没有独立楼层切换。位置仍待你核对。' },
+  { number: 8, name: '水下', x: 700, y: 520, nameConfirmed: true,
+    description: '核对的是较低的水路。为与桥上编号区分，候选圆心暂放右侧可见水面，不代表整个区域边界；可移动到你认为合适的文字位置。' },
+  { number: 9, name: 'A 大', x: 810, y: 395, nameConfirmed: true },
+  { number: 10, name: 'B 外', x: 240, y: 615, nameConfirmed: true },
+  { number: 11, name: 'A 连接', x: 610, y: 380, nameConfirmed: true },
+  { number: 12, name: 'B 连接', x: 415, y: 585, nameConfirmed: true },
+];
+
 export const reviewMaps = {
   Dust2: { points: dust2Candidates, image: 'maps/dust2.png', positionsConfirmed: true },
   Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
-  Ancient: { points: ancientCandidates, image: 'maps/ancient.png', positionsConfirmed: false },
+  Ancient: { points: ancientCandidates, image: 'maps/ancient.png', positionsConfirmed: true },
+  Anubis: { points: anubisCandidates, image: 'maps/anubis.png', positionsConfirmed: false },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.

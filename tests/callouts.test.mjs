@@ -28,6 +28,16 @@ test('Mirage terminology corrections retain the original locations', () => {
   assert.equal(callouts.Mirage.upper.filter(point => point[2] === '跳台').length, 1);
 });
 
+test('Ancient includes exactly eleven confirmed anchors with user-renamed and moved VIP', () => {
+  assert.deepEqual(callouts.Ancient.upper, [
+    [300,260,'A 点'],[745,410,'B 点'],[480,865,'匪家'],
+    [505,150,'警家'],[470,510,'中路'],[307,460,'甜甜圈'],
+    [471,267,'VIP'],[180,470,'A 厅'],[330,160,'遗迹'],
+    [615,530,'黑屋'],[810,575,'B 坡'],
+  ]);
+  assert.ok(!callouts.Ancient.upper.some(point => ['红房','神庙','B 洞'].includes(point[2])));
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -45,5 +55,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 38);
+  assert.equal(count, 49);
 });
