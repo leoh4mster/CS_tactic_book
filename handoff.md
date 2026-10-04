@@ -144,3 +144,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 7：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_027d754c20088191b6f0aaeec109fa15`。Deployment：`appgdep_6ac23b6abdd08191a7218b76769eb4af`，2026-10-04 19:41（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 访问范围。
 - 发布时短期源库凭据过期，按同一 Site 续签后成功；凭据仅经隐藏 stdin 传入，未写日志 / 文件 / remote。没有新增数据库迁移、重建团队、收费资源、自动上传旧战术或改 Supabase Auth 设置。
 - 本轮未启动本机预览；复核 4173 / 4175 无监听。使用公网网站不需要电脑终端持续运行。未为确认部署而抓取线上 URL，终态由 Sites 原生结果确认。
+
+## Dust2 核对与真实验收准备：本轮交付
+
+- 实现提交 `5ea7874ce80ab835c15e0069aade1fe81cce74ec`，已通过临时 HTTP/1.1 正常快进 push 到 GitHub main，核对 HEAD / origin/main 一致。随后仅追加本交付记录并推送文档。
+- 独立核对页：https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html 。账号首页有新窗口入口；不加载 SDK、凭据或团队战术，不发送网络写请求、不存储坐标。正式编辑器 callouts 仍只有已确认的 Mirage / Nuke 17 处。
+- 语法检查、79 项测试、本机新路由 / 资源 HTTP 检查、发布构建通过。新测试为实际页面源码 DOM 替身，不是浏览器视觉验收。已向用户请求 9 个锚点的明确确认，以及非重要测试战术上的 3 步编辑权接力；两项均待用户回复，不能标为已完成。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-dust2-review.tar.gz`，34 文件 / 1863680 字节，SHA-256 `d614d698fccba3b3f73b777c36884f045c935819035de1fb33037d06a1df0b0c`。
+- Saved version 8：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_26f5b2cd911481918c420aa842137b6b`；Deployment `appgdep_6ac23fb8f71c8191b25d512bf32efeb7`，2026-10-04 19:59（Asia/Shanghai）返回 `succeeded`。沿用原 Site 和 public 范围，未抓取线上 URL 代替原生部署验证。
+- 本轮 HTTP 检查临时启动的预览实际监听 4173（npm run dev 原命令已有首个 --port 4173，额外传入的 --port 4176 不会覆盖）。只核对并结束本轮 PID 27662，命令 / cwd 为此仓库；SIGTERM 后会话结束，4173 / 4175 无监听。未结束用户其他服务，公网访问不依赖终端。
+- 没有新增 SQL、账户操作、用户正式战术写入、正式成员移除、付费资源或道具库。历史 / 回收站、断网和临时团队移除在首轮锁测试反馈后再分轮进行。
