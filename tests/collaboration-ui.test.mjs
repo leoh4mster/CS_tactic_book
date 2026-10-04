@@ -21,8 +21,8 @@ async function harness(api, hash = '') {
     fetch: async () => ({ ok: true, json: async () => ({ enabled: Boolean(api) }) }),
     setTimeout: () => 1, clearTimeout() {}, window: { addEventListener() {} },
   });
-  await vm.runInContext(`(async () => {${source}\nglobalThis.qa={load,render,get user(){return user;},get teams(){return teams;}};})()`, context);
-  return { node, qa: context.qa, historyCalls };
+  await vm.runInContext(`(async () => {${source}\nglobalThis.qa={load,render,openEditor,closeEditor,get user(){return user;},get teams(){return teams;}};})()`, context);
+  return { node, qa: context.qa, historyCalls, window: context.window };
 }
 
 test('unconfigured accounts cannot offer demo login and incoming bearer link is removed', async () => {
@@ -61,7 +61,19 @@ test('ordinary members have no management controls; signout clears account data'
   };
   const h = await harness(api);
   assert.doesNotMatch(h.node('#app').innerHTML, /data-remove|创建邀请链接/);
+  assert.match(h.node('#app').innerHTML, /打开团队战术库/);
   identity = null; await h.qa.load();
   assert.equal(h.node('#account').innerHTML, ''); assert.equal(h.qa.teams.length, 0);
   assert.match(h.node('#app').innerHTML, /auth-form/); assert.doesNotMatch(h.node('#app').innerHTML, /主队/);
+});
+
+test('one team entry opens the same-origin cloud editor; logout destroys its team bridge',async()=>{
+  let identity={id:'B',email:'b@example.com'};
+  const api={user:async()=>identity,teams:async()=>[{id:'team-A',name:'主队',captain_id:'A',memberCount:2}],members:async()=>[],onAuthChange(){},
+    listTactics:async()=>[],getTactic(){},acquireTactic(){},renewTactic(){},releaseTactic(){},saveTactic(){}};
+  const h=await harness(api);await h.qa.openEditor();
+  assert.equal(h.node('#tactic-editor').src,'/editor.html?cloud=1');assert.equal(h.node('#editor-space').hidden,false);
+  assert.equal(h.window.__cs2Cloud.team.id,'team-A');assert.equal(h.window.__cs2Cloud.userId,'B');
+  identity=null;await h.qa.load();assert.equal(h.window.__cs2Cloud,undefined);assert.equal(h.node('#editor-space').hidden,true);
+  assert.equal(h.node('#tactic-editor').src,'about:blank');
 });

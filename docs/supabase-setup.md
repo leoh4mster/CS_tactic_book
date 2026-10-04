@@ -1,75 +1,77 @@
-# 独立账号与团队：Supabase 试验接入
+# 团队云端战术本：配置与试用
 
-本轮 v0.5 是第一个协作模块，不是已经上线的完整多人战术本。用户已同意邮箱 + 密码和 Supabase 免费试验。现有私有 Sites 原型继续使用本地保存，不改受众、不上传数据。
+v0.6 为同一个网址上的独立账号 + 团队 + 战术编辑器。用户已报告 Supabase 项目、账号、团队创建完成，两份迁移成功；Confirm email 已关闭。
 
-## 已实现 / 未实现
+## 数据库
 
-- 已有官方 Auth SDK 接入、注册 / 邮箱验证等待状态、密码登录、当前设备退出；凭据不由本项目自建密码库管理。
-- 已有团队创建、多团队列表、稳定账号 ID、队长邀请 / 撤销 / 移除、成员列表和 Postgres 权限。
-- 邀请 7 天有效、单人使用、随机令牌只展示一次、数据库只保存 SHA-256 摘要；已有成员打开自己的邀请不占用次数。移除队员时，所有旧的未使用邀请同时撤销，队长可以另外发出新邀请。
-- 未接入战术编辑器、战术云端保存、服务端编辑租约、版本历史、备份迁移、找回密码界面、公开部署、生产邮件和注册防滥用措施。不能把账号模块当作已完成的多人协作。
+新项目依次在 **SQL Editor** 运行：
 
-## 1. 无配置本机检查
+1. `supabase/migrations/202610040001_accounts_teams.sql`
+2. `supabase/migrations/202610040002_cloud_tactics.sql`
 
-在仓库根目录使用 Node 24：
+各运行一次。已应用文件不能重复执行或修改；之后仅追加迁移。报错先保留完整错误，不清空数据库。不在云端运行测试文件的模拟 auth schema。Data API 使用 `public`，不要把 `tb_private` 加入 exposed schemas。
 
-```sh
-npm ci
-npm run dev:collaboration
-```
+数据库管理密码、secret / service_role 不进入浏览器、GitHub 或聊天。安全依靠 RLS 和每次 RPC 的成员、租约与版本检查。[官方权限说明](https://supabase.com/docs/guides/database/postgres/row-level-security)。
 
-打开 http://127.0.0.1:4175/ 。无配置时显示“独立账号尚未启用”，没有演示账号 / 团队回退，不发起 Supabase 请求。该来源与现有战术本隔离，不读取 `cs2-tactic-book-v1`。`npm run dev` 仍只启动原型 4173，无需构建或账号依赖。
+## 本机运行与构建
 
-`npm run build:collaboration` 仅编译账号模块到忽略的 `.collaboration-build/app.js`。本机服务会在启动时编译一次，不是热更新；修改 JS 后重启。构建结果不写入 Sites 的 `dist/`，不会通过原站点发布。
-
-## 2. 由用户创建免费测试项目
-
-用户登录自己的 Supabase 账号，创建一个免费测试项目；数据库密码、管理密钥不要发到聊天，也不要写入代码。创建账号、同意条款和密码输入需由用户自己完成。这里没有创建项目或申请收费资源。
-
-在测试项目 SQL Editor 中运行 `supabase/migrations/202610040001_accounts_teams.sql`。该事务仅新增 `tb_` 表、权限和函数，不修改现有战术数据。迁移只运行一次；报错会回滚事务。上线后已应用的迁移保持不变，后续追加文件，不能重复运行或修改已应用历史。
-
-此迁移预期 Supabase 的 `auth.users`、`auth.uid()`、`anon`、`authenticated` 已存在；不要在云端执行测试文件里的模拟 auth schema。使用项目管理员执行迁移，不给浏览器管理员权限。Data API 需要启用并包含 `public`；不要把 `tb_private` 加入 exposed schemas。
-
-表读取用 RLS，写入仅能调用带权限检查的 RPC。浏览器不能直接插入成员、修改队长或删除数据库记录。用户的昵称 metadata 仅作显示，不决定队长身份。RPC 不接受客户端自报的当前用户 ID。
-
-## 3. 配置本机公钥
-
-从项目设置获取 Project URL 和 publishable key（旧项目也可用 anon key）。在仓库根目录新建被 gitignore 忽略的 `.env.collaboration`：
+Node 24，仓库根目录先 `npm ci`。参照无值模板，新建被忽略的 `.env.collaboration`：
 
 ```dotenv
 CS2_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 CS2_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-然后重启 `npm run dev:collaboration`。只允许 publishable / anon 公钥；secret、service_role、缺一项的配置都会阻止启动。公钥将提供给浏览器，这是设计要求，安全边界依靠 RLS / RPC 而不是隐藏公钥。[官方 API key 说明](https://supabase.com/docs/guides/api/api-keys)。
+只接受 publishable / legacy anon 公钥。它进入生成的公共浏览器配置是正常设计；管理密钥会被拒绝。[API key 说明](https://supabase.com/docs/guides/getting-started/api-keys)。
 
-本机服务只允许固定公共文件，不提供 `.env`、SQL、源码目录、node_modules 或任意文件访问；只绑定 127.0.0.1。没有后端管理密钥。Auth session 使用单独的 `cs2-collaboration-auth-v1` 键，不清除战术存储。邀请放在 URL fragment，收到后从地址栏移除，不放进服务日志或 referrer；不在 localStorage 留存邀请原文。
+- `npm run dev`：整合版 http://127.0.0.1:4173/
+- `npm run dev:collaboration`：同一整合版 http://127.0.0.1:4175/，兼容前一轮地址。
+- `npm run dev:local`：旧本机编辑器，4173，不能与整合版同时占用。
+- `npm run build:site`：生成 `.output/public/`，包含首页、编辑器、底图、SDK、公钥配置。
+- `npm run check` / `npm test`：语法与回归测试。
 
-## 4. 注册与邮件配置
+`dist/` 是手工维护的源文件，不能当缓存删除；构建不修改旧本机数据。`.output/`、`.collaboration-build/` 是忽略的生成目录。
 
-开启 Email + Password 和 Confirm email，密码策略建议至少 10 位；前端注册要求 10 位，但登录不强制改变已有密码。[密码登录说明](https://supabase.com/docs/guides/auth/passwords)。
+服务启动时构建 / 读取 env 一次。改代码后重启；EADDRINUSE 表示旧进程占用端口，在启动它的终端 Ctrl+C 后再运行，不随意结束未知进程。4175 已有用户启动的服务，代理不应擅自结束。
 
-Authentication URL Configuration 设置本机试验地址 `http://127.0.0.1:4175/` 为允许的 Redirect URL。正式部署后使用确切 HTTPS 地址，避免生产通配规则。本模块使用 SDK 的 PKCE 流程，验证邮件最好在发起注册的同一浏览器打开；若新开不同设备无法兑换 code，请回原浏览器或验证后重新密码登录。[Redirect URL 说明](https://supabase.com/docs/guides/auth/redirect-urls)、[PKCE 说明](https://supabase.com/docs/guides/auth/sessions/pkce-flow)。
+## Email：熟人测试政策
 
-未收到 session 的注册只提示检查验证邮件，不认为已经登录。注册响应也不能用于断言邮箱已经注册，避免枚举账号。邮箱验证后重新打开原团队邀请；登录不会自动兑换邀请。
+英文菜单 **Authentication → Sign In / Providers → Email**。Email 登录启用，**Confirm email = OFF** 是用户已选择的设置。正常注册直接登录，不需要验证邮件；页面仍兼容验证重新开启后等待 session 的情况。
 
-Supabase 默认邮件服务面向试验且收件人受限，不适用于任意队员。实际队员注册 / 找回密码上线前必须配置自己的 SMTP、允许的发信域名、发送限制并测试送达；不为了试用关闭邮箱验证。[SMTP 限制](https://supabase.com/docs/guides/auth/auth-smtp)。找回密码界面尚未实现，生产前补齐；不要手工暴露管理接口来临时替代。
+关闭验证不能证明邮箱所有权，可能填错或被抢先注册。权限用稳定用户 ID + 队长单次邀请，不按邮箱 / 昵称文字给权限。[注册 session 行为](https://supabase.com/docs/reference/javascript/auth-signup)。
 
-## 5. 验收与安全边界
+前端注册至少 10 位密码；登录允许已有密码。没有忘记密码界面。后续验证 / 重置邮件需要考虑默认试验发信收件人 / 频率限制，配置 SMTP 并测试送达；这不是当前关闭验证的熟人注册前置步骤。[SMTP 说明](https://supabase.com/docs/guides/auth/auth-smtp)。
 
-`npm test` 使用 PGlite 在本机运行真正的 PostgreSQL 迁移、角色权限、RLS 和事务，auth 用户 / claim 是专用模拟。另有 SDK 适配器测试。它不是完整 Supabase / 浏览器 / 邮件 E2E，也不是两个数据库连接的并发测试。[PGlite 事务说明](https://pglite.dev/docs/api#transaction)。
+## 公网回跳地址
 
-真实项目配置后，用两个不同浏览器账号验收：
+**Authentication → URL Configuration**：
 
-1. A 注册 / 验证 / 登录，创建团队与单次邀请。B 登录前打不开团队内容；登录 B 后点击确认加入才兑换。
-2. B 看见成员，不提供管理入口；直接调用邀请 / 移除 RPC 也应拒绝。B 创建另一团队，A 不能读其行；不能只检查界面按钮。
-3. 撤销、已使用、过期链接均不能加入；两个不同账号同时兑换同一邀请，应只有一位加入。数据库顺序测试不替代此项。
-4. A 移除 B 后，B 刷新及直接查询都不能访问团队。旧的未使用链接不能重新加入；A 主动发出新邀请后才可加入。
-5. 退出 A、登录 B、刷新、网络中断、快速切换团队：不显示其他账号残留资料。失败不能回退到演示成员，不清除现有战术。
-6. 本机链接只适合同一电脑上的隔离账号试验。公网邀请要等独立前端部署完成；不能把 `127.0.0.1` 发给远程队员。
+- **Site URL**：`https://cs2-tactic-book.phamlan1983bn.chatgpt.site/`
+- **Redirect URLs**：添加同一个完整 HTTPS 地址。
+- 本机继续测试可另保留 `http://127.0.0.1:4173/` 与 `http://127.0.0.1:4175/`。
 
-应用只刷新 / 重新聚焦时读取成员，没有实时订阅；移除后旧页面可能暂时显示已加载名字，但服务器已撤销读取 / 写入权限。
+用确切生产地址，不用宽泛通配。关闭验证时普通密码注册 / 登录不依赖邮件回跳，但后续邮件流程需要。用户自行修改控制台，代理没有暗中修改。[官方回跳说明](https://supabase.com/docs/guides/auth/redirect-urls)。
 
-## 下一步
+## 与一位朋友测试完整流程
 
-先完成真实 Auth / 邮件 / 双账号团队验收，再添加云端战术、服务端租约和版本冲突保护，最后整合编辑器与明确的备份迁移。接入前仍保留原型数据，不自动上传；schema 2 回收站必须迁移完整。生产前补齐密码找回、限流 / CAPTCHA、数据库备份、成员自助退出和队长转让 / 账号删除规则。当前队长账户的数据库删除受 FK 限制，以免团队成为孤儿。
+1. 你在公开网站登录已有账号，选择原团队，打开战术库。新建非重要测试战术，等“已保存到团队云端”。
+2. 回“团队与账号”，新建邀请，复制给一位朋友。单人、7 天有效。以前的 127.0.0.1 链接不能远程用，请在公网重建。
+3. 朋友打开邀请，注册 / 登录独立账号，然后点“接受邀请”。不需要 ChatGPT，也不是 Supabase 控制台账号。
+4. 两边打开同一战术，第二会话应只读。第一边离开战术库后，第二边重试编辑；释放失败最多约 90 秒过期。
+5. 朋友修改任务并等保存；你重新打开 / 刷新核对。测试新增步骤只继承站位、历史恢复、删除 / 回收站恢复。
+6. 非重要内容上断网修改，检查未保存提示，先导出再重连重试。页面草稿刷新 / 关闭后不可恢复，离开提醒不是备份保证。
+7. 队长移除朋友后，对方刷新 / 保存 / 续租均被拒，旧未使用邀请失效。重新加入要主动发新邀请。
+
+没有实时输入同步；无未保存草稿时手动刷新读取新内容。真实双账号、双连接并发与手机查阅仍需验收。
+
+## 迁移本机旧战术
+
+首页“打开本机战术与备份”进入同一来源的 `/editor.html`，导出 JSON。到真实团队“导入本机备份”，选择备份内一个来源团队，确认上传。
+
+生成副本，保留任务、步骤、回收站、历史；旧作者标记未验证。不上传其他团队、不覆盖云端、不清空本机。逐套提交，中断可能部分完成；刷新核对，不重复整批上传。每队活动 + 回收站 200 套、每正文 256 KiB、历史 30 版 / 2 MiB。
+
+本机预览与公网是不同来源，session / 本地记录不互通。公网重新登录同一账号即可用原云端团队，不重建。
+
+## 验证边界
+
+自动测试真正运行本机 PostgreSQL/WASM 权限、事务、版本 / 租约，Auth claim 模拟；SDK / DOM 替身不是浏览器、GoTrue、邮件、双连接并发 E2E。用户报告 SQL / 账号 / 团队成功；公钥诊断确认新接口存在并拒绝匿名调用，未读取真实战术。下一步按上面的好友流程验收。

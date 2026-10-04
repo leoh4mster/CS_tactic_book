@@ -3,5 +3,6 @@ node_modules/
 .sites-runtime/
 *.tar.gz
 .collaboration-build/
+.output/
 .env*
 !.env.collaboration.example

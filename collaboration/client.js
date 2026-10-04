@@ -9,6 +9,9 @@ const messages = {
   '22023': '邀请已失效、已使用或内容不符合要求。',
   '23505': '这项操作已经完成，请刷新团队列表。',
   '23514': '名称或成员数量超出限制。',
+  '40001': '云端版本已变化。当前草稿已保留，请导出后重新读取，不能覆盖队友的修改。',
+  '55P03': '编辑权已失效或被其他页面持有。当前草稿已保留，请重新申请编辑。',
+  PGRST202: '云端战术尚未初始化，请让队长运行新增的数据库脚本。',
   invalid_credentials: '邮箱或密码不正确。',
   email_not_confirmed: '请先在邮件中验证邮箱，再登录。',
   over_email_send_rate_limit: '邮件发送过于频繁，请稍后重试。',
@@ -65,6 +68,16 @@ export function connectCollaboration(config, createClient) {
     redeemInvite: token => rpc('tb_redeem_invite', { p_token: token }),
     revokeInvite: id => rpc('tb_revoke_invite', { p_id: id }),
     removeMember: (teamId, userId) => rpc('tb_remove_member', { p_team: teamId, p_user: userId }),
+    listTactics: teamId => rpc('tb_list_tactics', { p_team: teamId }),
+    getTactic: (teamId, id) => rpc('tb_get_tactic', { p_team: teamId, p_id: id }),
+    acquireTactic: (teamId, id, session) => rpc('tb_acquire_tactic', { p_team: teamId, p_id: id, p_session: session }),
+    renewTactic: (teamId, id, session) => rpc('tb_renew_tactic', { p_team: teamId, p_id: id, p_session: session }),
+    releaseTactic: (teamId, id, session) => rpc('tb_release_tactic', { p_team: teamId, p_id: id, p_session: session }),
+    saveTactic: (teamId, request) => rpc('tb_save_tactic', {
+      p_team: teamId, p_id: request.id, p_session: request.session, p_version: request.version,
+      p_document: request.document, p_deleted: request.deleted, p_operation: request.operation,
+      p_import_history: request.importHistory ?? null,
+    }),
   };
 }
 
