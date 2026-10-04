@@ -11,6 +11,15 @@ test('Dust2 includes exactly the nine user-confirmed names and anchors', () => {
   ]);
 });
 
+test('Inferno keeps eleven confirmed anchors and the user-corrected Pit location', () => {
+  assert.deepEqual(callouts.Inferno.upper, [
+    [810,680,'A 点'],[485,220,'B 点'],[100,680,'匪家'],
+    [895,350,'警家'],[465,435,'香蕉道'],[585,655,'中路'],
+    [345,820,'侧道'],[715,835,'A 二楼'],[620,755,'锅炉房'],
+    [775,505,'连接'],[945,510,'书房'],[911,800,'大坑'],
+  ]);
+});
+
 test('Mirage terminology corrections retain the original locations', () => {
   const lookup = (x, y) => callouts.Mirage.upper.find(point => point[0] === x && point[1] === y)?.[2];
   assert.equal(lookup(610, 622), '跳台');
@@ -36,5 +45,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 26);
+  assert.equal(count, 38);
 });

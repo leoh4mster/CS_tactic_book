@@ -13,8 +13,8 @@ export const dust2Candidates = [
   { number: 9, name: '警家', x: 590, y: 205 },
 ];
 
-// Only these twelve NAMES were confirmed by the user. Positions remain
-// candidates until the numbered map has been reviewed; not editor callouts.
+// Review-page copy of the twelve anchors confirmed on 2026-10-05.
+// Pit was corrected to (911, 800); future page edits remain unconfirmed.
 export const infernoCandidates = [
   { number: 1, name: 'A 点', x: 810, y: 680 },
   { number: 2, name: 'B 点', x: 485, y: 220 },
@@ -27,12 +27,12 @@ export const infernoCandidates = [
   { number: 9, name: '锅炉房', x: 620, y: 755 },
   { number: 10, name: '连接', x: 775, y: 505 },
   { number: 11, name: '书房', x: 945, y: 510 },
-  { number: 12, name: '大坑', x: 890, y: 835 },
+  { number: 12, name: '大坑', x: 911, y: 800 },
 ];
 
 export const reviewMaps = {
   Dust2: { points: dust2Candidates, image: 'maps/dust2.png', positionsConfirmed: true },
-  Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: false },
+  Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.

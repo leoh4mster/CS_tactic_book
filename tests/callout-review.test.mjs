@@ -55,13 +55,14 @@ test('review copy reflects current positions and manual fallback selects the fee
   assert.equal(fallback.node('#review-feedback').selected,true);assert.match(fallback.node('#review-status').textContent,/手动复制/);
 });
 
-test('Inferno contains only the twelve confirmed names, with bounded unconfirmed positions',()=>{
+test('Inferno review baseline matches all twelve user-confirmed names and positions',()=>{
   assert.deepEqual(infernoCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','香蕉道','中路','侧道','A 二楼','锅炉房','连接','书房','大坑']);
   assert.deepEqual(infernoCandidates.map(point=>point.number),Array.from({length:12},(_,index)=>index+1));
   for(const point of infernoCandidates){assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);}
   assert.equal(new Set(infernoCandidates.map(point=>`${point.x},${point.y}`)).size,12);
-  assert.equal(reviewMaps.Inferno.positionsConfirmed,false);assert.equal(callouts.Inferno,undefined);
-  assert.match(reviewText(infernoCandidates,'Inferno'),/名称已确认，候选位置尚未确认/);
+  assert.equal(reviewMaps.Inferno.positionsConfirmed,true);
+  assert.deepEqual(callouts.Inferno.upper,infernoCandidates.map(point=>[point.x,point.y,point.name]));
+  assert.match(reviewText(infernoCandidates,'Inferno'),/与已确认基准一致/);
 });
 
 test('map queries select bundled data only and invalid values retain the Dust2 baseline',()=>{
@@ -70,17 +71,17 @@ test('map queries select bundled data only and invalid values retain the Dust2 b
   assert.throws(()=>reviewText([], '__proto__'),/Unsupported review map/);
 });
 
-test('Inferno review uses its own image, positions, pending feedback, copy and reset',async()=>{
+test('Inferno review uses its own confirmed baseline, with later changes isolated from the editor',async()=>{
   let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Inferno');
   const initial=reviewText(infernoCandidates,'Inferno');
   assert.equal(h.document.title,'Inferno 点位核对 · CS2 战术本');
   assert.equal(h.node('#review-map-name').textContent,'Inferno');assert.match(h.node('#review-batch').textContent,/12 个点位/);
-  assert.equal(h.node('#review-image').attributes.href,'maps/inferno.png');assert.match(h.node('#review-boundary').textContent,/暂未加入/);
+  assert.equal(h.node('#review-image').attributes.href,'maps/inferno.png');assert.match(h.node('#review-boundary').textContent,/已加入正式战术地图/);
   assert.equal(h.node('#review-feedback').value,initial);
-  h.clickMap(500,500,{dataset:{point:'12'}});assert.equal(h.node('#point-x').value,890);
+  h.clickMap(500,500,{dataset:{point:'12'}});assert.equal(h.node('#point-x').value,911);assert.equal(h.node('#point-y').value,800);
   h.clickMap(920,800);assert.match(h.node('#review-feedback').value,/12\. 大坑：x=920, y=800/);
-  await h.node('#copy-feedback').handlers.click();assert.match(copied,/Inferno.*位置尚未确认/);assert.match(copied,/12\. 大坑：x=920, y=800/);
-  assert.equal(infernoCandidates[11].x,890);assert.equal(dust2Candidates[0].x,795);assert.equal(callouts.Inferno,undefined);
+  await h.node('#copy-feedback').handlers.click();assert.match(copied,/Inferno.*本页临时调整，尚未确认/);assert.match(copied,/12\. 大坑：x=920, y=800/);
+  assert.equal(infernoCandidates[11].x,911);assert.equal(dust2Candidates[0].x,795);assert.deepEqual(callouts.Inferno.upper[11],[911,800,'大坑']);
   h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);
-  assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.match(h.node('#review-status').textContent,/已确认基准/);
 });
