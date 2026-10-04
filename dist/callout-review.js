@@ -1,12 +1,26 @@
-import { dust2Candidates, reviewText } from './callout-candidates.js';
+import { reviewMaps, reviewMapName, reviewText } from './callout-candidates.js';
 
 // Deliberately page-local: no storage, auth bridge, network, or tactic writes.
-const points = dust2Candidates.map(point => ({ ...point }));
+const mapName = reviewMapName(location.search);
+const review = reviewMaps[mapName];
+const points = review.points.map(point => ({ ...point }));
 const svg = document.querySelector('#review-map');
 const markers = document.querySelector('#review-markers');
 const list = document.querySelector('#point-list');
 const xInput = document.querySelector('#point-x'), yInput = document.querySelector('#point-y');
 const feedback = document.querySelector('#review-feedback'), status = document.querySelector('#review-status');
+document.title = `${mapName} 点位核对 · CS2 战术本`;
+document.querySelector('#review-map-name').textContent = mapName;
+document.querySelector('#review-batch').textContent = `第 1 批 · ${points.length} 个点位`;
+document.querySelector('#review-image').setAttribute('href', review.image);
+document.querySelector('#map-title').textContent = `${mapName} ${review.positionsConfirmed ? '已确认基准' : '候选位置'}编号图`;
+document.querySelector('#review-boundary').textContent = review.positionsConfirmed
+  ? '这些名称与基准位置已确认，并已加入正式战术地图。圆心是文字锚点，不代表整个区域边界；本页后续调整仍需重新确认。'
+  : `这 ${points.length} 个名称已确认，圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界；请逐项检查位置。`;
+document.querySelectorAll('[data-review-map]').forEach(link => {
+  if (link.dataset.reviewMap === mapName) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+});
 let selected = 1;
 const current = () => points.find(point => point.number === selected);
 list.innerHTML = points.map(point => `<button type="button" data-point="${point.number}" aria-pressed="false" aria-label="选择 ${point.number} 号 ${point.name}"><b>${point.number}</b>${point.name}</button>`).join('');
@@ -17,7 +31,7 @@ function render() {
   list.querySelectorAll('button[data-point]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.point) === selected)));
   document.querySelector('#selected-point').textContent = `${selected}. ${current().name}`;
   xInput.value = current().x; yInput.value = current().y;
-  feedback.value = reviewText(points);
+  feedback.value = reviewText(points, mapName);
 }
 function select(number) { if (points.some(point => point.number === number)) { selected = number; render(); } }
 function move(x, y) {
@@ -49,11 +63,11 @@ for (const input of [xInput, yInput]) input.addEventListener('change', () => {
   move(x, y);
 });
 document.querySelector('#reset-point').addEventListener('click', () => {
-  Object.assign(current(), dust2Candidates.find(point => point.number === selected));
-  status.textContent = '当前点位已还原为候选位置。'; render();
+  Object.assign(current(), review.points.find(point => point.number === selected));
+  status.textContent = `当前点位已还原为${review.positionsConfirmed ? '已确认基准' : '初始候选'}位置。`; render();
 });
 document.querySelector('#copy-feedback').addEventListener('click', async () => {
-  const text = reviewText(points);
+  const text = reviewText(points, mapName);
   try { await navigator.clipboard.writeText(text); status.textContent = '已复制。请发回聊天，并说明是否全部正确，或哪些编号需要改动。'; }
   catch { feedback.focus(); feedback.select(); status.textContent = '未能自动复制，已选中反馈文字，请手动复制后发回聊天。'; }
 });
