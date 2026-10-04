@@ -109,6 +109,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 17. 刷新等待期间输入被旧列表覆盖：补安装前检查与单调 contentRevision，既保护未上传任务，也拒绝覆盖等待期间已经保存的新稿；延迟响应测试通过。
 18. 删除候选早于待保存请求构造：可能把旧任务写回回收站。改成候选工厂、等待保存后构造，删除 / 恢复期间冻结编辑；即使关闭弹窗也不能继续改，失败 finally 解除冻结。延迟保存与实际应用 DOM 替身回归通过。
 19. 本轮普通 HTTP/1.1 push 超过三分钟无响应：先只读 ls-remote，确认 GitHub main 仍为旧提交；核对本轮父进程 PID 35504 的 cwd 及子进程后，只向这组等待进程发送 SIGTERM。随后以临时 http.lowSpeedLimit=1 / http.lowSpeedTime=30 正常重试，源码与发布记录快进成功，HEAD / origin/main 一致。没有强推、回滚文件、结束其他服务或修改持久 Git 配置。
+20. Inferno 正式标注本轮两次普通 HTTP/1.1 push 均触发临时低速超时，但 gh api 只读可用，确认远端 main 仍为旧提交。回退 GitHub Git database API 同步同一组本地 Git 对象：保留 base_tree、作者 / 时间 / 消息 / 父提交，逐一核对 tree / commit SHA 完全相同，分支更新只允许 force=false 快进，再读远端确认。禁止因传输故障强推、漏文件或用不同提交替换；API 最终结果见本轮记录。
 
 ## 已知限制与可能问题
 
@@ -178,3 +179,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 10：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_1f747a575928819188b866570ca35a76`；Deployment `appgdep_6ac2765e85d0819198b44699269bd544`，2026-10-04 23:53（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用 public 访问范围，没有另建网站或为了确认部署抓取线上网址。
 - 凭据仅经隐藏 stdin；没有改 SQL / Auth / 团队成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。下一步只请求用户核对十二个圆心，明确确认后再加入正式标注；云端剩余验收保持暂缓。随后仅追加本发布记录并推送文档，不改变已部署产品源码。
 - GitHub 已正常快进到源码 + 发布记录提交 `3bdf1ea6b9d441fd257647f29042fdfe6a2370aa`，核对本地 / origin/main 相同且工作树干净；第一次等待及安全重试过程见问题 19。随后仅补充这条问题 / 同步记录并推送，不需要重复部署产品。
+
+## Inferno 正式标注与下一张 Ancient：本轮交付
+
+- 2026-10-05，用户明确只有 12 号大坑需要小改，给出完整反馈并要求改好继续下一图。十二个最终名称 / 坐标均已写入 `callouts.Inferno.upper`；大坑由 (890,835) 改为 (911,800)，其余十一处完全保持。Dust2 / Mirage / Nuke 原数据不变，四图共 38 处。
+- 实现提交 `1215e4005d8af7f4820162a8467ab64ce9bb6c80`。Inferno 核对页改为已确认基准，基准坐标与正式数据一致，未来页内临时调整仍待重新确认。语法检查、84 项测试与整合构建通过；新增精确十二锚点回归，保护用户的大坑修正，不宣称代理浏览器 E2E。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-confirmed-inferno.tar.gz`，34 文件 / 1873920 字节，SHA-256 `3fa09fd195a44d7a801833c4f66de09d74f4afaae01432481a5b5d6e3e45758d`。
+- Saved version 11：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_30364876dee88191be77a7f4df46b5d9`；Deployment `appgdep_6ac2794daef08191abe06347c4c60859`，2026-10-05 00:05（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 范围，未抓取线上 URL 代替原生发布确认。
+- 没有新增 SQL、改 Auth / 成员、读写真实战术、启动本机服务、开通收费资源或做道具库。云端剩余验收按用户要求保持暂缓。下一张 Ancient 先确认约十一处名称，甜甜圈 / 红房与 A 厅 / 神庙不合并，B 洞 / 黑屋和 B 坡 / 斜坡叫法需本人确认；当前不添加 Ancient 正式标注或候选坐标。
+- GitHub 两次普通 HTTP/1.1 推送触发临时低速保护，返回 Operation too slow；连接失败不等于网站发布失败。只读 API 确认 main 仍为旧提交，改用问题 20 的同 SHA、仅快进恢复流程，不强推或改持久配置。随后仅追加本发布 / 同步结果记录，不改变已部署产品源码。
