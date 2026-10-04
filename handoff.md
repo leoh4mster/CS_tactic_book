@@ -9,7 +9,7 @@
 用户已报告：Supabase 项目创建完成、独立账号注册 / 此前邮箱验证成功、真实团队创建成功；之后明确关闭 Confirm email 以简化熟人注册。本轮确认新增 `202610040002_cloud_tactics.sql` 已运行成功。代理只用公钥检查新增 RPC 存在且拒绝匿名执行，没有读取用户真实战术或修改 Auth 控制台。
 
 网站沿用：https://cs2-tactic-book.phamlan1983bn.chatgpt.site/
-本轮应部署整合版并将入口改为 public（用户已请求好友注册、邀请、共同编辑）。权限依然由 Supabase 团队检查控制，不公开云端战术。发布结果 / 提交信息在下方交付记录填写，不把“准备发布”当成功。
+本轮已部署整合版并将入口改为 public（用户已请求好友注册、邀请、共同编辑）。权限依然由 Supabase 团队检查控制，不公开云端战术。Native Sites 返回 succeeded，实际好友浏览器验收仍待完成。
 
 GitHub 为 `leoh4mster/CS_tactic_book` 私有仓库。push 与网站部署独立，没有 Actions 自动发布。不提交 env、密码、管理密钥、node_modules 或编译目录。
 
@@ -117,6 +117,8 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 
 ## 交付记录
 
-- 本轮源代码、数据库迁移、配置说明与 handoff 应 push 到 GitHub main。
-- 69 项测试完成后进入同 Site 的构建 / 打包 / 公开发布。当前此段是发布前记录；最终结果另补，不冒称已成功。
+- 本轮实现源码提交：`6eec9fc60a875dfe6d71d9279373b36571e5bbee`，已普通 push 到 GitHub main，origin/main 与本地核对一致。随后仅追加本交接的发布结果记录，不改变已部署产品源码。
+- 69 项测试、语法与整合构建成功。已推送相同源码到同一 Sites 源库并打包；Saved version 6：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_cc481b250be881919bec02c89ba78ae8`。
+- Deployment：`appgdep_6ac2139b1afc8191ab7ee7efc5980d43`，2026-10-04 16:51（Asia/Shanghai）返回 `succeeded` 与上方完整 URL。访问设置已成功改为 public。没有另建 Site、收费资源或上传用户旧战术。
+- 没有为了验证发布而抓取线上网址；终态由 Sites 确认。浏览器连接不可用，下一步仍需真实好友流程。原先用户启动的 4175 服务未结束；继续本机使用需用户重启以加载新路由。
 - 公钥值只进入被忽略的公共构建配置，不进入 GitHub 源码；网站归档必须包含该浏览器配置，不能漏配或放管理员密钥。
