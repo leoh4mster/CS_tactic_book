@@ -188,3 +188,4 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 11：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_30364876dee88191be77a7f4df46b5d9`；Deployment `appgdep_6ac2794daef08191abe06347c4c60859`，2026-10-05 00:05（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 范围，未抓取线上 URL 代替原生发布确认。
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、启动本机服务、开通收费资源或做道具库。云端剩余验收按用户要求保持暂缓。下一张 Ancient 先确认约十一处名称，甜甜圈 / 红房与 A 厅 / 神庙不合并，B 洞 / 黑屋和 B 坡 / 斜坡叫法需本人确认；当前不添加 Ancient 正式标注或候选坐标。
 - GitHub 两次普通 HTTP/1.1 推送触发临时低速保护，返回 Operation too slow；连接失败不等于网站发布失败。只读 API 确认 main 仍为旧提交，改用问题 20 的同 SHA、仅快进恢复流程，不强推或改持久配置。随后仅追加本发布 / 同步结果记录，不改变已部署产品源码。
+- API 恢复已成功：实现提交 `1215e4005d8af7f4820162a8467ab64ce9bb6c80` 及发布记录提交 `20781399a42a615c07a50a12f41cb2e59e09a33e` 的 tree / commit SHA 均与本地完全相同；以 force=false 快进 main 后再次读取 GitHub，确认远端、HEAD、origin/main 一致。随后只追加这一成功记录并同步文档，不需要再次发布产品。
