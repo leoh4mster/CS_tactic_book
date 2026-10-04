@@ -15,11 +15,11 @@ document.querySelector('#review-map-name').textContent = mapName;
 document.querySelector('#review-batch').textContent = `第 1 批 · ${points.length} 个点位`;
 document.querySelector('#review-image').setAttribute('href', review.image);
 document.querySelector('#map-title').textContent = `${mapName} ${review.positionsConfirmed ? '已确认基准' : '候选位置'}编号图`;
-document.querySelector('#review-boundary').textContent = review.positionsConfirmed
+document.querySelector('#review-boundary').textContent = (review.positionsConfirmed
   ? '这些名称与基准位置已确认，并已加入正式战术地图。圆心是文字锚点，不代表整个区域边界；本页后续调整仍需重新确认。'
   : pendingNames.length
     ? `${points.length - pendingNames.length} 个名称已确认，${pendingNames.map(point => `${point.number}号“${point.name}”`).join('、')}的名称及全部圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界。`
-    : `这 ${points.length} 个名称已确认，圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界；请逐项检查位置。`;
+    : `这 ${points.length} 个名称已确认，圆心位置尚待核对，暂未加入正式战术地图。圆心是文字锚点，不代表整个区域边界；请逐项检查位置。`) + (review.notice ? ` ${review.notice}` : '');
 document.querySelectorAll('[data-review-map]').forEach(link => {
   if (link.dataset.reviewMap === mapName) link.setAttribute('aria-current', 'page');
   else link.removeAttribute('aria-current');

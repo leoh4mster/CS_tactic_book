@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
+import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, cacheCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
 import { callouts } from '../dist/callouts.js';
 
 async function harness(clipboard, search = '') {
@@ -69,7 +69,8 @@ test('map queries select bundled data only and invalid values retain the Dust2 b
   assert.equal(reviewMapName('?map=Inferno'),'Inferno');assert.equal(reviewMapName('?map=inferno'),'Inferno');
   assert.equal(reviewMapName('?map=Ancient'),'Ancient');assert.equal(reviewMapName('?map=ancient'),'Ancient');
   assert.equal(reviewMapName('?map=Anubis'),'Anubis');assert.equal(reviewMapName('?map=anubis'),'Anubis');
-  for(const search of ['', '?map=Cache', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
+  assert.equal(reviewMapName('?map=Cache'),'Cache');assert.equal(reviewMapName('?map=cache'),'Cache');
+  for(const search of ['', '?map=Overpass', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
   assert.throws(()=>reviewText([], '__proto__'),/Unsupported review map/);
 });
 
@@ -168,4 +169,36 @@ test('Inferno review uses its own confirmed baseline, with later changes isolate
   assert.equal(infernoCandidates[11].x,911);assert.equal(dust2Candidates[0].x,795);assert.deepEqual(callouts.Inferno.upper[11],[911,800,'大坑']);
   h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);
   assert.match(h.node('#review-status').textContent,/已确认基准/);
+});
+
+test('Cache retains all twelve confirmed names with only review candidate positions',()=>{
+  assert.deepEqual(cacheCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','中路','A 厅','蓝门','B 厅','管道','VIP','B 二楼','叉车']);
+  assert.deepEqual(cacheCandidates.map(point=>point.number),Array.from({length:12},(_,index)=>index+1));
+  assert.ok(cacheCandidates.every(point=>point.nameConfirmed===true));
+  for(const point of cacheCandidates){assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);}
+  assert.equal(new Set(cacheCandidates.map(point=>`${point.x},${point.y}`)).size,12);
+  assert.equal(reviewMaps.Cache.positionsConfirmed,false);assert.equal(callouts.Cache,undefined);
+});
+
+test('Cache feedback keeps positions unconfirmed and preserves the team names',()=>{
+  const initial=reviewText(cacheCandidates,'Cache');
+  assert.match(initial,/名称已确认，候选位置尚未确认/);assert.match(initial,/7\. 蓝门：x=480, y=345/);assert.match(initial,/10\. VIP：x=370, y=575/);
+  const adjusted=reviewText(cacheCandidates.map(point=>({...point,x:point.x+1})),'Cache');
+  assert.match(adjusted,/本页临时调整，位置尚未确认/);
+  for(const text of [initial,adjusted])assert.doesNotMatch(text,/A 门|Z字口|名称待确认|与已确认基准一致/);
+});
+
+test('Cache page exposes the historical-radar boundary and isolates movement from editor callouts',async()=>{
+  let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Cache');
+  const initial=reviewText(cacheCandidates,'Cache');
+  assert.equal(h.document.title,'Cache 点位核对 · CS2 战术本');assert.equal(h.node('#review-image').attributes.href,'maps/cache.png');
+  assert.match(h.node('#review-batch').textContent,/12 个点位/);assert.match(h.node('#review-boundary').textContent,/12 个名称已确认/);
+  assert.match(h.node('#review-boundary').textContent,/历史底图/);assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  h.clickMap(0,0,{dataset:{point:'7'}});assert.equal(h.node('#selected-point').textContent,'7. 蓝门');assert.match(h.node('#review-point-description').textContent,/A 点另一条/);
+  h.clickMap(0,0,{dataset:{point:'11'}});assert.match(h.node('#review-point-description').textContent,/独立楼层/);
+  h.clickMap(0,0,{dataset:{point:'10'}});h.clickMap(380,580);await h.node('#copy-feedback').handlers.click();
+  assert.match(copied,/10\. VIP：x=380, y=580/);assert.match(copied,/位置尚未确认/);
+  assert.equal(cacheCandidates[9].x,370);assert.equal(callouts.Cache,undefined);
+  h.node('#reset-point').handlers.click();assert.equal(h.node('#review-feedback').value,initial);assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.deepEqual(callouts.Anubis.upper[9],[240,615,'B 外']);assert.deepEqual(callouts.Ancient.upper[6],[471,267,'VIP']);
 });

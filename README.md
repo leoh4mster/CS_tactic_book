@@ -53,8 +53,8 @@ npm run dev
 
 ## 验证与下一步
 
-92 项自动测试通过，包括本机真实 PostgreSQL/WASM 权限与事务、版本 / 租约、异步队列、实际应用源码 DOM 替身；它们不是浏览器、GoTrue、真实双连接并发 E2E。已只用公钥核对新增云端接口存在且匿名访问被拒。好友注册 / 加入 / 编辑和编辑权接力由用户确认；用户暂缓云端历史 / 回收站验收，当前先补地图点位。历史 / 回收站、断网、移除成员和手机查阅仍未逐项确认，见 [待恢复验收](docs/cloud-acceptance.md) 与 [交接文档](handoff.md)。
+95 项自动测试通过，包括本机真实 PostgreSQL/WASM 权限与事务、版本 / 租约、异步队列、实际应用源码 DOM 替身；它们不是浏览器、GoTrue、真实双连接并发 E2E。已只用公钥核对新增云端接口存在且匿名访问被拒。好友注册 / 加入 / 编辑和编辑权接力由用户确认；用户暂缓云端历史 / 回收站验收，当前先补地图点位。历史 / 回收站、断网、移除成员和手机查阅仍未逐项确认，见 [待恢复验收](docs/cloud-acceptance.md) 与 [交接文档](handoff.md)。
 
 后续：找回密码 / SMTP、注册防滥用、容量备份、成员退出与队长转让，再做独立道具瞄点库。未开通收费资源。
 
-底图来源与 SHA 见 `dist/maps/sources.json`，版权属原权利人，不保证与最新游戏补丁一致。Dust2 / Mirage / Inferno / Ancient / Nuke / Anubis 共 61 处中文名称与位置已确认并加入战术地图。[编号核对页](dist/callout-review.html) 保留 Dust2 九点、Inferno 十二点（`?map=Inferno`）、Ancient 十一点（`?map=Ancient`）及 Anubis 十二点（`?map=Anubis`）已确认基准；Ancient VIP 为 (471,267)，Anubis 坐标全部保持，5 / 7 / 8 / 12 按用户改为 B连 / 中路 / A水 / 黑屋。临时调整只用于反馈，不保存账号 / 战术数据或自动更新正式标注。剩余四图新增名称前须问用户：[确认清单](docs/callout-review.md)。示例站位不是精确投掷教程。
+底图来源与 SHA 见 `dist/maps/sources.json`，版权属原权利人，不保证与最新游戏补丁一致。Dust2 / Mirage / Inferno / Ancient / Nuke / Anubis 共 61 处中文名称与位置已确认并加入战术地图。[编号核对页](dist/callout-review.html) 保留 Dust2、Inferno、Ancient、Anubis 已确认基准；Cache 十二个名称已确认，A 门改为蓝门、Z字口改为 VIP，但位置仍待核对（`?map=Cache`），不加入正式地图。Cache 沿用历史底图，不保证当前版本一致。临时调整只用于反馈，不保存账号 / 战术数据或自动更新正式标注。Overpass / Train / Vertigo 新增名称前须问用户：[确认清单](docs/callout-review.md)。示例站位不是精确投掷教程。
