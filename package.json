@@ -1,1 +1,20 @@
-{"name":"cs2-tactic-book","version":"0.4.0","private":true,"type":"module","scripts":{"dev":"node server.mjs","check":"node --check dist/app.js && node --check dist/model.js && node --check dist/storage.js && node --check dist/backup.js && node --check dist/callouts.js && node --check dist/recycle.js","test":"node --test tests/*.test.mjs"}}
+{
+  "name": "cs2-tactic-book",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "dev:collaboration": "node --env-file-if-exists=.env.collaboration collaboration/server.mjs",
+    "build:collaboration": "node collaboration/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.117.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "esbuild": "0.28.2"
+  }
+}
