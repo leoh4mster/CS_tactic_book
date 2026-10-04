@@ -49,6 +49,16 @@ test('Anubis preserves twelve confirmed positions with the four exact user-corre
   assert.equal(callouts.Anubis.upper.filter(point => point[2] === '中路').length,1);
 });
 
+test('Cache includes the twelve user-confirmed names and final adjusted anchors', () => {
+  assert.deepEqual(callouts.Cache.upper, [
+    [320,270,'A 点'],[355,825,'B 点'],[900,600,'匪家'],
+    [85,480,'警家'],[482,525,'中路'],[469,316,'A 厅'],
+    [400,188,'蓝门'],[423,699,'B 厅'],[412,643,'管道'],
+    [273,575,'VIP'],[300,700,'B 二楼'],[415,330,'叉车'],
+  ]);
+  assert.ok(!callouts.Cache.upper.some(point => ['A 门','Z字口'].includes(point[2])));
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -66,5 +76,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 61);
+  assert.equal(count, 73);
 });

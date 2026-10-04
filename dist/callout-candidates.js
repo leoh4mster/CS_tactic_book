@@ -63,28 +63,21 @@ export const anubisCandidates = [
   { number: 12, name: '黑屋', x: 415, y: 585, nameConfirmed: true },
 ];
 
-// All twelve Cache names were confirmed on 2026-10-05, including 蓝门 and VIP.
-// Coordinates are review-only proposals on the bundled historical radar.
+// Review-page copy of twelve Cache anchors confirmed on 2026-10-05.
+// Six positions were adjusted in the user's complete final feedback.
 export const cacheCandidates = [
   { number: 1, name: 'A 点', x: 320, y: 270, nameConfirmed: true },
   { number: 2, name: 'B 点', x: 355, y: 825, nameConfirmed: true },
   { number: 3, name: '匪家', x: 900, y: 600, nameConfirmed: true },
   { number: 4, name: '警家', x: 85, y: 480, nameConfirmed: true },
-  { number: 5, name: '中路', x: 535, y: 525, nameConfirmed: true },
-  { number: 6, name: 'A 厅', x: 710, y: 250, nameConfirmed: true,
-    description: '暂指匪方进入 A 点的主入口仓库（A Main）；请核对圆心是否符合你们放文字的位置。' },
-  { number: 7, name: '蓝门', x: 480, y: 345, nameConfirmed: true,
-    description: '暂指 A 点另一条带可开关门的入口（Squeaky），与 A 厅分开。位置待你核对。' },
-  { number: 8, name: 'B 厅', x: 600, y: 820, nameConfirmed: true,
-    description: '暂指匪方进入 B 点的主入口房间（B Main）；位置待你核对。' },
-  { number: 9, name: '管道', x: 485, y: 650, nameConfirmed: true,
-    description: '暂指中路通向 B 侧房间的小通风管道（Vents）；位置待你核对。' },
-  { number: 10, name: 'VIP', x: 370, y: 575, nameConfirmed: true,
-    description: '暂指警家与中路之间的连接通道；位置待你核对。' },
-  { number: 11, name: 'B 二楼', x: 300, y: 700, nameConfirmed: true,
-    description: '暂指 B 点警家侧的高处入口（Heaven）。当前只有合成雷达，不表示新增了独立楼层。' },
-  { number: 12, name: '叉车', x: 415, y: 330, nameConfirmed: true,
-    description: '暂指 A 厅出口附近的叉车掩体；位置待你核对。' },
+  { number: 5, name: '中路', x: 482, y: 525, nameConfirmed: true },
+  { number: 6, name: 'A 厅', x: 469, y: 316, nameConfirmed: true },
+  { number: 7, name: '蓝门', x: 400, y: 188, nameConfirmed: true },
+  { number: 8, name: 'B 厅', x: 423, y: 699, nameConfirmed: true },
+  { number: 9, name: '管道', x: 412, y: 643, nameConfirmed: true },
+  { number: 10, name: 'VIP', x: 273, y: 575, nameConfirmed: true },
+  { number: 11, name: 'B 二楼', x: 300, y: 700, nameConfirmed: true },
+  { number: 12, name: '叉车', x: 415, y: 330, nameConfirmed: true },
 ];
 
 export const reviewMaps = {
@@ -92,7 +85,7 @@ export const reviewMaps = {
   Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
   Ancient: { points: ancientCandidates, image: 'maps/ancient.png', positionsConfirmed: true },
   Anubis: { points: anubisCandidates, image: 'maps/anubis.png', positionsConfirmed: true },
-  Cache: { points: cacheCandidates, image: 'maps/cache.png', positionsConfirmed: false,
+  Cache: { points: cacheCandidates, image: 'maps/cache.png', positionsConfirmed: true,
     notice: 'Cache 使用网站现有的历史底图，不保证与当前游戏版本一致。' },
 };
 
