@@ -2,6 +2,14 @@
 // Keep coordinates unchanged when a user corrects a name.
 // Confirmation status and the complete review list: docs/callout-review.md.
 export const callouts = {
+  Dust2: {
+    // Exact nine anchors confirmed by the user on 2026-10-04.
+    upper: [
+      [795, 170, 'A 点'], [205, 130, 'B 点'], [865, 410, 'A 大'],
+      [695, 600, 'A 门'], [615, 325, 'A 小'], [450, 365, '中门'],
+      [180, 525, 'B 洞'], [380, 900, '匪家'], [590, 205, '警家'],
+    ],
+  },
   Mirage: {
     upper: [
       [775, 674, 'A1'], [800, 817, 'A2'], [536, 763, 'A 点'],

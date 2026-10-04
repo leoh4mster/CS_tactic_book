@@ -1,5 +1,6 @@
-// Review-only proposals. Never import these into the tactical editor until the
-// user confirms the exact anchors. Names were confirmed on 2026-10-04.
+// Review-page copy of the nine anchors confirmed by the user on 2026-10-04.
+// Official editor labels live in callouts.js; subsequent page edits are only
+// unconfirmed feedback and must never automatically update those labels.
 export const dust2Candidates = [
   { number: 1, name: 'A 点', x: 795, y: 170 },
   { number: 2, name: 'B 点', x: 205, y: 130 },
@@ -13,7 +14,10 @@ export const dust2Candidates = [
 ];
 
 export function reviewText(points) {
-  return 'Dust2 第1批位置反馈（候选位置，尚未确认）\n' + points.map(point =>
+  const matchesBaseline = points.length === dust2Candidates.length && points.every(point =>
+    dust2Candidates.some(base => base.number === point.number && base.name === point.name && base.x === point.x && base.y === point.y)
+  );
+  return `Dust2 第1批位置反馈（${matchesBaseline ? '与已确认基准一致' : '本页临时调整，尚未确认'}）\n` + points.map(point =>
     `${point.number}. ${point.name}：x=${point.x}, y=${point.y}`
   ).join('\n');
 }

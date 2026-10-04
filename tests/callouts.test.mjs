@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { callouts } from '../dist/callouts.js';
 import { maps, floors } from '../dist/model.js';
 
+test('Dust2 includes exactly the nine user-confirmed names and anchors', () => {
+  assert.deepEqual(callouts.Dust2.upper, [
+    [795,170,'A 点'],[205,130,'B 点'],[865,410,'A 大'],
+    [695,600,'A 门'],[615,325,'A 小'],[450,365,'中门'],
+    [180,525,'B 洞'],[380,900,'匪家'],[590,205,'警家'],
+  ]);
+});
+
 test('Mirage terminology corrections retain the original locations', () => {
   const lookup = (x, y) => callouts.Mirage.upper.find(point => point[0] === x && point[1] === y)?.[2];
   assert.equal(lookup(610, 622), '跳台');
@@ -28,5 +36,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 17);
+  assert.equal(count, 26);
 });
