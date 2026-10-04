@@ -215,3 +215,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 13：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_95345294ab3481918f91e04990ce16af`；Deployment `appgdep_6ac280cefd688191b63f17a6044d5ebd`，2026-10-05 00:37（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 设置；凭据只经隐藏 stdin，没有抓取线上网址代替原生终态确认。
 - 普通 HTTP/1.1 GitHub push 触发低速超时；回退已有 CLI 的 Git database API，保留同一 tree / commit SHA，强制核对后仅 force=false 快进 main。实现提交同步成功，GitHub main / 本地 HEAD / origin/main 已核对一致，没有强推或修改持久 Git 配置。此节随后作为单独文档提交同步，不改变已部署产品源码。
 - 没有新增 SQL、改 Auth / 成员、读写正式战术、开通收费资源、启动本机服务或做道具库。云端剩余验收按用户要求保持暂缓；下一步只请用户核对 Anubis 十二处位置，明确确认后加入正式地图，再继续 Cache。
+
+## Anubis 正式标注：本轮交付
+
+- 2026-10-05，用户明确“位置都不用动”，仅更名 5 中路 → B连、7 桥上 → 中路、8 水下 → A水、12 B连接 → 黑屋。十二处原坐标全部确认、原样保持，其余八名不变；B连 / A水 保留用户指定写法，不额外插空格。已写入 `callouts.Anubis.upper`，正式六图共 61 处。
+- 实现提交 `538b5dc2769cededb0a6414586bfb3d512f1ccb4`，普通 HTTP/1.1 push 成功同步 GitHub main；本地 HEAD / origin/main 已核对一致，没有强推或 API 回退。核对入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Anubis 改为已确认基准，首页 / 导航同步，去掉旧桥上 / 水下候选说明。后续页内移动仍是未确认反馈，不自动改正式标注或用户战术。
+- 语法检查、92 项自动测试与整合构建通过；新增 Anubis 十二锚点 / 四项原样名称精确回归，核对页与正式数据一致，复制 / 调整 / 重置隔离继续通过。未改变其他五图数据，不宣称代理浏览器、3D 高度或最新游戏补丁验证。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-anubis-confirmed.tar.gz`，34 文件 / 1873920 字节，SHA-256 `102f2bc1f4e24ff1e036dde9b82cf51a4afbf5561d6e65bb94397c92f71f5e01`。
+- Saved version 14：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_616dd5a02ecc8191aa9c6865b120aaf4`；Deployment `appgdep_6ac282da4dc88191987c973bbc8e3595`，2026-10-05 00:46（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
+- 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收保持暂缓；下一张按既定顺序是 Cache，先确认名称再核对位置，不自动加入未确认点位。Anubis 不重问本轮已确认的叫法或坐标。
+- 此节作为单独文档提交同步 GitHub，不改变上方已部署产品源码，不需要再次发布。
