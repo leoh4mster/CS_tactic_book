@@ -155,3 +155,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 8：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_26f5b2cd911481918c420aa842137b6b`；Deployment `appgdep_6ac23fb8f71c8191b25d512bf32efeb7`，2026-10-04 19:59（Asia/Shanghai）返回 `succeeded`。沿用原 Site 和 public 范围，未抓取线上 URL 代替原生部署验证。
 - 本轮 HTTP 检查临时启动的预览实际监听 4173（npm run dev 原命令已有首个 --port 4173，额外传入的 --port 4176 不会覆盖）。只核对并结束本轮 PID 27662，命令 / cwd 为此仓库；SIGTERM 后会话结束，4173 / 4175 无监听。未结束用户其他服务，公网访问不依赖终端。
 - 没有新增 SQL、账户操作、用户正式战术写入、正式成员移除、付费资源或道具库。历史 / 回收站、断网和临时团队移除在首轮锁测试反馈后再分轮进行。
+
+## Dust2 正式标注与编辑权接力确认：本轮交付
+
+- 用户明确回复“九处位置正确”和“编辑权接力一切正常符合预期”。Dust2 九个已确认名称 / 锚点原样加入正式地图；Mirage / Nuke 不变，三图共 26 处。其余七图仍须逐项确认，不将本次回复扩展为所有地图或全部云端验收通过。
+- 实现提交 `42d862b1b2d22b4493d415dc5a3c27eeadbf8e0f`，已通过临时 HTTP/1.1 正常快进 push 到 GitHub main。语法检查、80 项自动测试和整合版构建通过；核对页基准与正式数据一致，未来临时调整不会自动修改正式标注。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-confirmed-dust2.tar.gz`，34 文件 / 1863680 字节，SHA-256 `67b71a1213a25b0ab671c92cfd13d5d10c393d557f17d4b02fd62a98d9b9b8b4`。
+- Saved version 9：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_06439af9a1e88191a583e6f5fba21014`；Deployment `appgdep_6ac272563f848191a4c707fd573387d2`，2026-10-04 23:35（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 范围，没有为确认部署抓取线上 URL。
+- 短期源库凭据按同一 Site 续签，仅经隐藏 stdin 传入。没有新增 SQL、改 Auth 设置、操作真实战术 / 成员、开通收费资源或启动本机预览；网站无需电脑终端运行。
+- 第一轮接力已完成，下一轮只按 docs/cloud-acceptance.md 第二轮，用非重要测试战术验证云端历史恢复、跨账号删除及回收站完整恢复。断网 / 临时团队成员移除留待后续，不能提前记录通过。随后仅追加本发布记录并推送文档，不改变已部署产品源码。
