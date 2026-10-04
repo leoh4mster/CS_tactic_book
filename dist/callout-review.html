@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="核对 Dust2 中文点位的候选位置，不会修改团队战术。">
+  <title>Dust2 点位核对 · CS2 战术本</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="callout-review.css">
+  <script type="module" src="callout-review.js"></script>
+</head>
+<body>
+  <header><a href="/">CS2 战术本</a><span>地图点位核对</span></header>
+  <main>
+    <h1>Dust2 <small>第 1 批 · 9 个点位</small></h1>
+    <p class="boundary">名称已确认，位置仍待核对。编号圆心就是将来文字标注的锚点，不代表整个区域边界。</p>
+    <div class="review-layout">
+      <figure class="board">
+        <svg id="review-map" viewBox="0 0 1000 1000" role="img" aria-labelledby="map-title map-description">
+          <title id="map-title">Dust2 候选点位编号图</title>
+          <desc id="map-description">先在旁边选择点位，再点击地图调整该编号圆心的位置。也可以通过 X、Y 输入框调整。</desc>
+          <image href="maps/dust2.png" width="1000" height="1000" />
+          <g id="review-markers"></g>
+        </svg>
+        <figcaption>先选编号，再点击地图调整位置；点击已有编号只切换选择。底图与战术编辑器相同，坐标范围为 0—1000。</figcaption>
+      </figure>
+      <section class="panel" aria-label="点位位置核对">
+        <h2>选择要核对的点位</h2>
+        <div id="point-list" class="point-list"></div>
+        <div class="coordinate-editor">
+          <h3 id="selected-point">选择点位</h3>
+          <div class="coordinates">
+            <label for="point-x">X <input id="point-x" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>
+            <label for="point-y">Y <input id="point-y" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>
+          </div>
+          <button id="reset-point" type="button">重置当前点位</button>
+        </div>
+        <p class="boundary">本页不保存位置，也不会修改战术。关闭或刷新会还原候选图；请把反馈复制回聊天。</p>
+        <button id="copy-feedback" class="primary" type="button">复制位置反馈</button>
+        <p id="review-status" role="status" aria-live="polite"></p>
+        <label class="feedback-label" for="review-feedback">位置反馈</label>
+        <textarea id="review-feedback" readonly rows="11" spellcheck="false" aria-label="可复制的位置反馈"></textarea>
+      </section>
+    </div>
+    <noscript><p>请启用 JavaScript 以查看编号；本页不需要登录，也不读取团队数据。</p></noscript>
+    <footer>雷达底图沿用现有游戏素材，不保证与最新补丁同步。<a href="maps/sources.json" target="_blank" rel="noopener noreferrer">底图来源记录</a></footer>
+  </main>
+</body>
+</html>

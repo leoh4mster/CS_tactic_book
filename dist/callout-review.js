@@ -1,0 +1,60 @@
+import { dust2Candidates, reviewText } from './callout-candidates.js';
+
+// Deliberately page-local: no storage, auth bridge, network, or tactic writes.
+const points = dust2Candidates.map(point => ({ ...point }));
+const svg = document.querySelector('#review-map');
+const markers = document.querySelector('#review-markers');
+const list = document.querySelector('#point-list');
+const xInput = document.querySelector('#point-x'), yInput = document.querySelector('#point-y');
+const feedback = document.querySelector('#review-feedback'), status = document.querySelector('#review-status');
+let selected = 1;
+const current = () => points.find(point => point.number === selected);
+list.innerHTML = points.map(point => `<button type="button" data-point="${point.number}" aria-pressed="false" aria-label="选择 ${point.number} 号 ${point.name}"><b>${point.number}</b>${point.name}</button>`).join('');
+
+function render() {
+  // Labels are fixed, previously confirmed project data, not user HTML.
+  markers.innerHTML = points.map(point => `<g class="marker ${point.number === selected ? 'active' : ''}" data-point="${point.number}" transform="translate(${point.x} ${point.y})"><title>${point.number}. ${point.name}</title><circle r="23"/><text>${point.number}</text></g>`).join('');
+  list.querySelectorAll('button[data-point]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.point) === selected)));
+  document.querySelector('#selected-point').textContent = `${selected}. ${current().name}`;
+  xInput.value = current().x; yInput.value = current().y;
+  feedback.value = reviewText(points);
+}
+function select(number) { if (points.some(point => point.number === number)) { selected = number; render(); } }
+function move(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  current().x = Math.max(0, Math.min(1000, Math.round(x)));
+  current().y = Math.max(0, Math.min(1000, Math.round(y)));
+  status.textContent = `${selected}. ${current().name} 已调整；请复制反馈后发回聊天。`;
+  render();
+}
+list.addEventListener('click', event => {
+  const button = event.target.closest('button[data-point]');
+  if (button) select(Number(button.dataset.point));
+});
+svg.addEventListener('click', event => {
+  const marker = event.target.closest('[data-point]');
+  if (marker) { select(Number(marker.dataset.point)); return; }
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  // Ignore letterboxing/outside clicks, not clamp them onto a map edge.
+  if (point.x < 0 || point.x > 1000 || point.y < 0 || point.y > 1000) return;
+  move(point.x, point.y);
+});
+for (const input of [xInput, yInput]) input.addEventListener('change', () => {
+  const x = xInput.value === '' ? NaN : Number(xInput.value), y = yInput.value === '' ? NaN : Number(yInput.value);
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 1000 || y < 0 || y > 1000) {
+    status.textContent = 'X 和 Y 需要填写 0—1000 的整数，位置未改变。'; render(); return;
+  }
+  move(x, y);
+});
+document.querySelector('#reset-point').addEventListener('click', () => {
+  Object.assign(current(), dust2Candidates.find(point => point.number === selected));
+  status.textContent = '当前点位已还原为候选位置。'; render();
+});
+document.querySelector('#copy-feedback').addEventListener('click', async () => {
+  const text = reviewText(points);
+  try { await navigator.clipboard.writeText(text); status.textContent = '已复制。请发回聊天，并说明是否全部正确，或哪些编号需要改动。'; }
+  catch { feedback.focus(); feedback.select(); status.textContent = '未能自动复制，已选中反馈文字，请手动复制后发回聊天。'; }
+});
+render();
