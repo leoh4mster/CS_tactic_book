@@ -128,6 +128,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 成员移除后页面可能短暂留存已加载内容，服务端立即拒绝读写。退出 / 账号改变清除云端界面桥接，不清除旧本机战术。
 - 客户端撤销栈内存保存，切换后不保留；旧本机 Web Locks 不等于云端租约，也不是高频多标签页原子事务。
 - 地图不保证与当前补丁同步，素材版权属原权利人；不自动新增未确认中文点位。直线路线、没有缩放 / 平移，极长文本 / 大库仍需体验测试。
+- Anubis 只有现有合成雷达，桥面与较低水路在平面上可能重叠；核对页的文字锚点不能证明高度、完整区域边界或新增分层支持。水下候选锚点为避免遮叠暂放右侧水面，需用户校准。
 
 ## 下一步
 
@@ -203,3 +204,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 12：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_8d7346c9ffd481918d32aafba155e17f`；Deployment `appgdep_6ac27e48a63881919a6f7009654eb99d`，2026-10-05 00:26（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 设置，凭据只经隐藏 stdin；没有抓取线上 URL 代替原生部署终态确认。
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收按用户要求暂缓。下一步只请核对 Ancient 十一处圆心并明确 7 号叫法 / 是否取消，再按用户明确反馈加入正式地图。
 - 随后只追加本发布记录并推送文档，不改变已部署产品源码；实际产品部署对应上方实现提交，不需要因 handoff 文档更新重新发布。
+
+## Ancient 正式标注与 Anubis 编号核对页：本轮交付
+
+- 2026-10-05，用户将 Ancient 7 号改为 VIP，并提供完整十一处最终坐标，要求继续下一图。已按反馈写入 `callouts.Ancient.upper`：VIP 从候选 (535,355) 改为 (471,267)，其余十处保持；遗迹 / 黑屋保留用户指定名称。正式五图共 49 处，用户战术、任务与已有四图不变。
+- 用户随后确认 Anubis 十二个名称，仅 B 大 → B 外；此回复只确认名称，不确认尚未展示的位置。入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Anubis 已发布，十二个候选圆心可选择 / 调整 / 重置 / 复制；7 号桥上与 8 号水下附不同高度说明，但没有新增分层底图。正式 `callouts.Anubis` 未增加，页内操作不存储或远程写入。
+- 实现提交 `0d027aada8f6de1822347a21845c9ddc340076fa`。语法检查、91 项自动测试与整合构建通过；新增 Ancient 十一锚点精确回归、三项 Anubis 候选数据 / 反馈 / 页面源码交互回归。自动测试含 DOM 替身，不宣称浏览器、手机或最新游戏补丁验证。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-ancient-confirmed-anubis-review.tar.gz`，34 文件 / 1873920 字节，SHA-256 `e80e72380904764678053bac7308529f7d0cfe00288ee7321adac9ddd3d56ae5`。
+- Saved version 13：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_95345294ab3481918f91e04990ce16af`；Deployment `appgdep_6ac280cefd688191b63f17a6044d5ebd`，2026-10-05 00:37（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 设置；凭据只经隐藏 stdin，没有抓取线上网址代替原生终态确认。
+- 普通 HTTP/1.1 GitHub push 触发低速超时；回退已有 CLI 的 Git database API，保留同一 tree / commit SHA，强制核对后仅 force=false 快进 main。实现提交同步成功，GitHub main / 本地 HEAD / origin/main 已核对一致，没有强推或修改持久 Git 配置。此节随后作为单独文档提交同步，不改变已部署产品源码。
+- 没有新增 SQL、改 Auth / 成员、读写正式战术、开通收费资源、启动本机服务或做道具库。云端剩余验收按用户要求保持暂缓；下一步只请用户核对 Anubis 十二处位置，明确确认后加入正式地图，再继续 Cache。
