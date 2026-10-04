@@ -158,7 +158,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 本轮 HTTP 检查临时启动的预览实际监听 4173（npm run dev 原命令已有首个 --port 4173，额外传入的 --port 4176 不会覆盖）。只核对并结束本轮 PID 27662，命令 / cwd 为此仓库；SIGTERM 后会话结束，4173 / 4175 无监听。未结束用户其他服务，公网访问不依赖终端。
 - 没有新增 SQL、账户操作、用户正式战术写入、正式成员移除、付费资源或道具库。历史 / 回收站、断网和临时团队移除在首轮锁测试反馈后再分轮进行。
 
-## Dust2 正式标注与编辑权接力确认：本轮交付
+## Dust2 正式标注与编辑权接力确认：历史交付
 
 - 用户明确回复“九处位置正确”和“编辑权接力一切正常符合预期”。Dust2 九个已确认名称 / 锚点原样加入正式地图；Mirage / Nuke 不变，三图共 26 处。其余七图仍须逐项确认，不将本次回复扩展为所有地图或全部云端验收通过。
 - 实现提交 `42d862b1b2d22b4493d415dc5a3c27eeadbf8e0f`，已通过临时 HTTP/1.1 正常快进 push 到 GitHub main。语法检查、80 项自动测试和整合版构建通过；核对页基准与正式数据一致，未来临时调整不会自动修改正式标注。
@@ -166,3 +166,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 9：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_06439af9a1e88191a583e6f5fba21014`；Deployment `appgdep_6ac272563f848191a4c707fd573387d2`，2026-10-04 23:35（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site 和 public 范围，没有为确认部署抓取线上 URL。
 - 短期源库凭据按同一 Site 续签，仅经隐藏 stdin 传入。没有新增 SQL、改 Auth 设置、操作真实战术 / 成员、开通收费资源或启动本机预览；网站无需电脑终端运行。
 - 第一轮接力已完成，下一轮只按 docs/cloud-acceptance.md 第二轮，用非重要测试战术验证云端历史恢复、跨账号删除及回收站完整恢复。断网 / 临时团队成员移除留待后续，不能提前记录通过。随后仅追加本发布记录并推送文档，不改变已部署产品源码。
+
+## Inferno 名称确认与位置核对页：本轮交付
+
+- 用户明确暂缓历史 / 云端回收站验收，要求先补其他地图；随后对 Inferno 十二个名称回复“全部正确”。名称记为已确认，尚未展示的精确位置不能一并视为确认。
+- 实现提交 `4d1f8ad1e3c21c55744dc421ec720e4add13efe4`，增加 `/callout-review.html?map=Inferno` 及首页入口。复用现有雷达，提供十二个候选文字锚点、选择 / 调整 / 重置 / 复制；旧 Dust2 链接与九个基准不变。正式地图仍为三图共 26 处，不新增 `callouts.Inferno`。
+- 语法检查、83 项自动测试与整合构建通过。新增三项为数据隔离、参数白名单与实际页面源码 DOM 替身交互；未运行本机预览或实际浏览器视觉验收。位置准确性待用户核对，尤其 7—12 号与公寓层叠区域。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-inferno-review.tar.gz`，34 文件 / 1873920 字节，SHA-256 `8746287ce4c8df5a3e6036eccdcc0006dfda3e1524f07c6633f27445d2fc81ab`。
+- Saved version 10：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_1f747a575928819188b866570ca35a76`；Deployment `appgdep_6ac2765e85d0819198b44699269bd544`，2026-10-04 23:53（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用 public 访问范围，没有另建网站或为了确认部署抓取线上网址。
+- 凭据仅经隐藏 stdin；没有改 SQL / Auth / 团队成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。下一步只请求用户核对十二个圆心，明确确认后再加入正式标注；云端剩余验收保持暂缓。随后仅追加本发布记录并推送文档，不改变已部署产品源码。
