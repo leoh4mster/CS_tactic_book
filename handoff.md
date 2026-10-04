@@ -220,7 +220,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 普通 HTTP/1.1 GitHub push 触发低速超时；回退已有 CLI 的 Git database API，保留同一 tree / commit SHA，强制核对后仅 force=false 快进 main。实现提交同步成功，GitHub main / 本地 HEAD / origin/main 已核对一致，没有强推或修改持久 Git 配置。此节随后作为单独文档提交同步，不改变已部署产品源码。
 - 没有新增 SQL、改 Auth / 成员、读写正式战术、开通收费资源、启动本机服务或做道具库。云端剩余验收按用户要求保持暂缓；下一步只请用户核对 Anubis 十二处位置，明确确认后加入正式地图，再继续 Cache。
 
-## Anubis 正式标注：本轮交付
+## Anubis 正式标注：历史交付
 
 - 2026-10-05，用户明确“位置都不用动”，仅更名 5 中路 → B连、7 桥上 → 中路、8 水下 → A水、12 B连接 → 黑屋。十二处原坐标全部确认、原样保持，其余八名不变；B连 / A水 保留用户指定写法，不额外插空格。已写入 `callouts.Anubis.upper`，正式六图共 61 处。
 - 实现提交 `538b5dc2769cededb0a6414586bfb3d512f1ccb4`，普通 HTTP/1.1 push 成功同步 GitHub main；本地 HEAD / origin/main 已核对一致，没有强推或 API 回退。核对入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Anubis 改为已确认基准，首页 / 导航同步，去掉旧桥上 / 水下候选说明。后续页内移动仍是未确认反馈，不自动改正式标注或用户战术。
@@ -240,3 +240,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 15：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_8648ea5aae908191bd5f85fe326776a6`；Deployment `appgdep_6ac284fc5da081919d8c0249c7b4985a`，2026-10-05 00:55（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围；凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收保持暂缓；下一步只请用户核对 Cache 十二个圆心，明确确认后加入正式地图，再继续 Overpass。
 - 此节作为单独文档提交同步 GitHub，不改变上方已部署产品源码，不需要再次发布。
+
+## Cache 正式标注：本轮交付
+
+- 2026-10-05，用户提交 Cache 十二处完整位置反馈并明确“调整完毕”。1—4、11、12 号保持原坐标；5 中路改为 (482,525)、6 A 厅改为 (469,316)、7 蓝门改为 (400,188)、8 B 厅改为 (423,699)、9 管道改为 (412,643)、10 VIP 改为 (273,575)。全部名称 / 位置已写入 `callouts.Cache.upper`，正式七图共 73 处。
+- 实现提交 `e7ca8f205fac7ee0be1ec6a95028ee930555934c`。普通 GitHub HTTP/1.1 push 触发 30 秒低速超时；随后使用已检查的 Git database API 同步同一 tree / commit SHA，只允许 `force=false` 快进，最终确认 GitHub main、本地 HEAD 与 origin/main 一致，没有强推或改写提交。
+- Cache 核对页改为已确认基准，首页 / 导航同步；初始反馈为“与已确认基准一致”，后续页内移动仍标“本页临时调整，尚未确认”。历史底图警告保留；没有把本次确认扩大为当前补丁、完整区域或投掷精度验证。
+- 语法检查、96 项自动测试与整合构建通过；新增十二个最终锚点精确回归，并验证核对副本与正式数据一致、页面临时调整不会改正式锚点。自动测试含 DOM 替身，不宣称代理浏览器或手机视觉验收。
+- 同一 Sites 源库已同步实现提交；本地归档 `/private/tmp/cs2-tactic-book-cache-confirmed.tar.gz`，37 个 tar 条目 / 1547908 字节，SHA-256 `65afb38a1b4659e840a2f7e843dbff489c4de9fa7db89d130b4b2f9d27034eed`。Sites 保存结果记录 34 个文件 / 1873920 字节。
+- Saved version 16：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_477c72cf41c881919eebfd50cb56d92f`；Deployment `appgdep_6ac2884010b0819199813817ad52322d`，2026-10-05 01:09（Asia/Shanghai）返回 `succeeded`，公网 URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
+- 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收继续暂缓；下一张按顺序为 Overpass，必须先确认中文名称，再做编号图，不重问 Cache。
