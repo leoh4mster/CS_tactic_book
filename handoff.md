@@ -227,3 +227,14 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - Saved version 14：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_616dd5a02ecc8191aa9c6865b120aaf4`；Deployment `appgdep_6ac282da4dc88191987c973bbc8e3595`，2026-10-05 00:46（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收保持暂缓；下一张按既定顺序是 Cache，先确认名称再核对位置，不自动加入未确认点位。Anubis 不重问本轮已确认的叫法或坐标。
 - 此节作为单独文档提交同步 GitHub，不改变上方已部署产品源码，不需要再次发布。
+
+## Cache 名称确认与编号核对页：本轮交付
+
+- 2026-10-05，用户明确 Cache 的 A 门 → 蓝门、Z字口 → VIP，其他十个名称正确。十二个名称记为已确认，但未把尚未展示的圆心一并视为确认；正式 `callouts.Cache` 不存在，六图 61 处保持。
+- 实现提交 `3e157d09a549affa908a4e2e97dfb47614cd67f7`，已普通 HTTP/1.1 push 到 GitHub main，本地 HEAD / origin/main 一致。入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Cache ，首页与核对导航均可进入；提供十二处候选圆心、选择 / 点击调整 / X/Y / 重置 / 复制，全部只在页内，不存储或读写账号 / 战术。
+- 页面明确 Cache 使用现有历史底图、不保证当前游戏版本一致；B 二楼为高处文字锚点，不表示新增独立楼层。名称已确认，所有候选位置仍待用户逐项核对，复制反馈不会自动加入正式地图。
+- 语法检查、95 项自动测试与整合构建通过；新增三项覆盖 Cache 十二名称 / 未确认位置隔离、反馈状态、历史底图提示及实际页面源码交互。自动测试含 DOM 替身，不宣称浏览器、手机或当前版本 Cache 验证。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-cache-review.tar.gz`，34 文件 / 1884160 字节，SHA-256 `55b3df46cbee19d650f25db20e1ac0cf276741a7d567825acb641e1f95bb22fc`。
+- Saved version 15：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_8648ea5aae908191bd5f85fe326776a6`；Deployment `appgdep_6ac284fc5da081919d8c0249c7b4985a`，2026-10-05 00:55（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围；凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
+- 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收保持暂缓；下一步只请用户核对 Cache 十二个圆心，明确确认后加入正式地图，再继续 Overpass。
+- 此节作为单独文档提交同步 GitHub，不改变上方已部署产品源码，不需要再次发布。
