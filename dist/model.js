@@ -7,6 +7,11 @@ export const floors = map => ['Nuke','Vertigo','Train'].includes(map) ? ['upper'
 export function blankStep(name='开局准备') { return {id:uid(),name,note:'',tasks:roles.map(()=>''),marks:[]}; }
 export function newTactic(map,side,title,team='demo') {return {id:uid(),team,map,side,title,target:'A 点',economy:'Full buy',tags:'',summary:'',status:'草稿',roles:[...roles],steps:[blankStep()],updated:Date.now(),history:[]};}
 export function duplicateStep(step) {const next=copy(step);next.id=uid();next.name=step.name+' · 副本';next.marks.forEach(m=>m.id=uid());return next;}
+export function stepFromPositions(previous) {
+ const next=blankStep('新步骤');
+ next.marks=previous.marks.filter(mark=>mark.kind==='player').map(mark=>({...copy(mark),id:uid()}));
+ return next;
+}
 export function snapshot(tactic,label='自动保存') {const {history,...data}=copy(tactic);return {id:uid(),at:Date.now(),by:'我（本地）',label,data};}
 export function seed() {
  const a=newTactic('Mirage','T','A 点三烟同步爆弹');a.status='可用';a.tags='默认战术,协同爆弹';a.summary='先取得 A1 与 A2 控制，等待道具就绪后同步展开。示例用于测试编辑器，请结合实战调整。';

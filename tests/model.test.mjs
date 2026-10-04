@@ -1,8 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {seed,copy,duplicateStep,snapshot,validateBackup,floors} from '../dist/model.js';
+import {seed,copy,duplicateStep,stepFromPositions,snapshot,validateBackup,floors} from '../dist/model.js';
 test('seed and JSON roundtrip meet backup schema',()=>{const db=seed();assert.equal(validateBackup(JSON.parse(JSON.stringify(db))).tactics.length,4);assert.equal(db.teams.length,2);});
 test('copying a step isolates tasks and marks, regenerates IDs',()=>{const original=seed().tactics[0].steps[0];const next=duplicateStep(original);next.tasks[0]='changed';next.marks[0].x=1;assert.notEqual(original.tasks[0],next.tasks[0]);assert.notEqual(original.marks[0].x,1);assert.notEqual(original.id,next.id);assert.notEqual(original.marks[0].id,next.marks[0].id);});
 test('history snapshot remains independent and excludes nested history',()=>{const t=seed().tactics[0];const saved=snapshot(t);t.steps[0].tasks[0]='edited';assert.notEqual(saved.data.steps[0].tasks[0],'edited');assert.equal(saved.data.history,undefined);t.history=[saved];assert.doesNotThrow(()=>validateBackup({schema:1,teams:seed().teams,tactics:[t]}));});
 test('malformed backup and unsafe markers are rejected before import',()=>{for(const mutate of [d=>d.tactics[0].steps[0].marks[0].kind='script',d=>d.tactics[0].steps[0].marks[0].x=null,d=>d.tactics[0].steps[0].tasks=[],d=>d.tactics[0].team='unknown',d=>d.tactics.push(copy(d.tactics[0]))]){const db=seed();mutate(db);assert.throws(()=>validateBackup(db));}});
 test('multi-floor map markers maintain separate floors',()=>{assert.deepEqual(floors('Nuke'),['upper','lower']);assert.deepEqual(floors('Mirage'),['upper']);const n=seed().tactics.find(t=>t.map==='Nuke');assert.equal(n.steps[0].marks.filter(m=>m.floor==='lower').length,0);assert.equal(n.steps[1].marks.filter(m=>m.floor==='lower').length,3);});
+test('new step inherits only positions, clearing all tasks, notes and action annotations',()=>{
+ const source=seed().tactics[0].steps[1];
+ source.note='上一阶段指令';
+ for(const kind of ['flash','molotov','he','text'])source.marks.push({id:crypto.randomUUID(),kind,role:0,x:200,y:300,floor:'upper',...(kind==='text'?{text:'不要继承'}:{})});
+ const original=copy(source), next=stepFromPositions(source);
+ assert.equal(next.name,'新步骤');assert.equal(next.note,'');
+ assert.deepEqual(next.tasks,['','','','','']);
+ assert.equal(next.marks.length,5);
+ assert.ok(next.marks.every(mark=>mark.kind==='player'));
+ assert.notEqual(next.id,source.id);
+ next.marks.forEach((mark,i)=>{const {id,...position}=mark;const {id:oldId,...oldPosition}=source.marks[i];assert.notEqual(id,oldId);assert.deepEqual(position,oldPosition);});
+ next.marks[0].x=1;next.tasks[0]='新任务';assert.deepEqual(source,original);
+});
+test('new step keeps each role on its original floor and empty steps stay empty',()=>{
+ const source=seed().tactics.find(t=>t.map==='Nuke').steps[1];
+ const next=stepFromPositions(source);
+ assert.deepEqual(next.marks.map(m=>[m.role,m.floor,m.x,m.y]),source.marks.map(m=>[m.role,m.floor,m.x,m.y]));
+ assert.equal(next.marks.filter(m=>m.floor==='lower').length,3);
+ assert.deepEqual(next.tasks,['','','','','']);
+ assert.deepEqual(stepFromPositions({marks:[],tasks:['旧任务'],note:'旧说明'}).marks,[]);
+ const book=seed();book.tactics[0].steps.push(stepFromPositions(book.tactics[0].steps[1]));assert.doesNotThrow(()=>validateBackup(book));
+});
