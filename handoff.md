@@ -262,3 +262,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库已同步实现提交；本地归档 `/private/tmp/cs2-tactic-book-overpass-review.tar.gz`，37 个 tar 条目 / 1548334 字节，SHA-256 `ec5fcfb0027eca7b305e18f226bbad65b23f8e0a35c1ea1d9d0ec267dab9d252`；Sites 保存结果记录 34 个文件 / 1884160 字节。
 - Saved version 17：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_57524850887881919569a0a59788c17f`；Deployment `appgdep_6ac3380a05e08191a027125c5f667b2c`，2026-10-05 13:39（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围，凭据仅经隐藏 stdin，未抓取线上 URL 代替原生部署结果。
 - 下一步请用户检查十四个圆心，确认后才将最终坐标加入正式地图，再继续 Train；下水道不重问旧名。未新增 SQL、账号设置、收费资源、本机服务或道具库，云端剩余验收继续暂缓。此节只记录已发布结果，作为单独文档提交同步 GitHub，无需再次发布产品。
+
+## Overpass 正式标注：本轮交付
+
+- 2026-10-05，用户给出十四处完整位置反馈，并明确“是，作为最终位置”。按反馈调整 4 警家 (439,141)、6 厕所 (435,435)、10 工地 (628,465)、11 长管 (808,431)、12 短管 (726,514)、14 卡车 (457,251)，其余八处保持。全部十四处已加入 `callouts.Overpass.upper`，正式八图共 87 处。
+- 实现提交 `8bf9a40122a393f459078ce51a60f28fc5eee149`。核对页 / 首页 / 导航改为已确认基准，旧候选辨认说明移除；后续页内移动仍标“尚未确认”，不能自动改正式锚点。语法检查、98 项自动测试与整合构建通过，十四个最终坐标有精确回归，正式数据与基准副本一致；其余七图数据保持。
+- 普通 HTTP/1.1 GitHub push 持续无输出，已仅通过本轮命令会话发送 Ctrl-C 终止；随后使用已检查的 Git database API，同步相同 tree / commit SHA，仅 `force=false` 快进。最终 GitHub main / 本地 HEAD / origin/main 均为实现提交，没有强推或改写提交。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-overpass-confirmed.tar.gz`，本地 1548300 字节，SHA-256 `fae0c3b33b8a11a48ec0e199404e2b4df6e3e52e645bb5888c007d5778f888b6`；Sites 保存结果记录 34 文件 / 1884160 字节。
+- Saved version 18：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_b94259b6578c8191918463febdb914f5`；Deployment `appgdep_6ac33b75b1348191949239603bd50048`，2026-10-05 13:54（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上 URL 代替原生终态确认。
+- 点位确认来自用户，自动测试含 DOM 替身，不扩写为代理浏览器、手机、最新补丁或投掷精度验证。下一张为 Train，先确认中文名称，再核对位置；Overpass 不重问。没有新增 SQL、改账号设置、启动本机服务、收费资源或道具库。此记录单独提交同步 GitHub，不改变上方已部署产品源码。
