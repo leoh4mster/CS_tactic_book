@@ -297,3 +297,13 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库同步实现提交；归档 `/private/tmp/cs2-tactic-book-train-confirmed.tar.gz`，本地 1549735 字节，SHA-256 `317ebe2fac5435045de6ad043758bc4f93dafcf61393442aa1499ed9ccbc1465`；Sites 保存结果 34 文件 / 1884160 字节。
 - Saved version 20：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_425d47d66ad48191a78505180d00c477`；Deployment `appgdep_6ac342edb67481918fc74db889b0f53b`，2026-10-05 14:25（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin；没有为确认发布抓取线上 URL。
 - 下一张 Vertigo 先确认约十二个基础名称，再做分层编号页核对坐标 / 底图归属；在用户答复前不新增 Vertigo 标注。不重问 Train 最终反馈，云端剩余验收仍按用户要求暂缓。没有 SQL / Auth / 成员操作、真实战术读写、本机服务、付费资源或道具库。本发布记录单独提交 / 推送 GitHub，不重复部署产品。
+
+## Vertigo 名称确认与分层编号核对页：本轮交付
+
+- 2026-10-05，用户回复“梯子房改为电梯房，其余正确”。十二个名称已确认，12 号采用电梯房；11 号电梯与 12 号电梯房仍是两个独立点位。坐标与底图归属未获确认，未增加正式 `callouts.Vertigo`，九图 97 处保持。
+- 实现提交 `728199473a3d66b0b3d0ea3f3dc3bc7414384717`。入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Vertigo 已发布，首页与核对导航均可进入。复用两张既有雷达与原分层核对界面，候选上层十处、下层匪家 / 电梯房两处。选择 / 调整坐标 / 改底图归属 / 重置 / 复制十二点仅在页内；切换底图保留调整，刷新 / 关闭丢失。反馈含 floor 并持续注明位置及底图归属未确认，不读写账号或战术。
+- 语法检查、103 项自动测试及整合构建通过。新增两项保护已确认名称与未确认坐标 / floor 隔离、两处电梯独立选择 / 自动换层 / 修改保留 / 全量复制 / 重置。底图视觉初始候选并非精确投掷教程或最新补丁背书，DOM 替身不是实际浏览器，最终位置待用户核对。
+- 普通 HTTP/1.1 push 返回低速超时；使用已检查的 Git database API 恢复同一组源码，tree / commit SHA 完全相同，仅 `force=false` 快进。再次读取 GitHub 后确认远端 main / HEAD / origin/main 均为实现提交，没有强推、改写历史或改持久 Git 配置。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-vertigo-review.tar.gz`，本地 1550631 字节，SHA-256 `fbd8f50c7490e46036f0953aa4697c8c06772d0843cdd52ed536f3edb3aafb88`；Sites 保存结果 34 文件 / 1894400 字节。
+- Saved version 21：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_ef243c7a447c8191acbdda1a70234123`；Deployment `appgdep_6ac346d0838481918467576eee9a82bd`，2026-10-05 14:42（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin，没有为确认发布抓取线上 URL。
+- 下一步只请求用户核对十二处圆心与底图归属，尤其 8 沙袋、10 脚手架、11 电梯、12 电梯房及跨层坡道，明确最终反馈后才加入正式标注。不重问十二名或已确认九图，不自动恢复暂缓的云端验收或开始道具库。未新增 SQL、改 Auth / 成员、读写真实战术、启动本机服务或开通收费资源。本发布记录随后单独提交并经同 SHA 快进流程同步 GitHub，不重复部署产品。
