@@ -274,3 +274,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-overpass-confirmed.tar.gz`，本地 1548300 字节，SHA-256 `fae0c3b33b8a11a48ec0e199404e2b4df6e3e52e645bb5888c007d5778f888b6`；Sites 保存结果记录 34 文件 / 1884160 字节。
 - Saved version 18：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_b94259b6578c8191918463febdb914f5`；Deployment `appgdep_6ac33b75b1348191949239603bd50048`，2026-10-05 13:54（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上 URL 代替原生终态确认。
 - 点位确认来自用户，自动测试含 DOM 替身，不扩写为代理浏览器、手机、最新补丁或投掷精度验证。下一张为 Train，先确认中文名称，再核对位置；Overpass 不重问。没有新增 SQL、改账号设置、启动本机服务、收费资源或道具库。此记录单独提交同步 GitHub，不改变上方已部署产品源码。
+
+## Train 名称确认与分层编号核对页：本轮交付
+
+- 2026-10-05，用户确认第一批十一名，仅连接 → 警中。全部名称已记录；位置和底图归属仍为候选，未写入 `callouts.Train`，正式八图 87 处保持，不读取或修改用户战术。
+- 实现提交 `de799a1286f853d0aa2569ee5cb403bf653d4b68`，普通 HTTP/1.1 push 已成功同步 GitHub main，HEAD / origin/main 相同。入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Train ，首页与核对导航均可进入。复用两张现有底图，十一点可选择 / 改坐标 / 改底图归属 / 重置 / 复制；跨底图保留页内调整，刷新 / 关闭仍会丢失，不发送账号或战术写请求。
+- 语法检查、100 项自动测试与整合版构建通过。新增两项覆盖名称批准不等于位置批准，以及底图选择 / 归属调整 / 保留 / 全量反馈 / 重置 / 空底图点击保护。DOM 替身不是实际浏览器；雷达视觉初始建议尤其 B 二楼 / 高坡 / 低坡仍须用户核对，不宣称最新游戏补丁或绝对高度验证。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-train-review.tar.gz`，本地 1550050 字节，SHA-256 `d760e4db321894bac384d874d396bc744d625086e9f8e4d8e8b49bfa95421a06`；Sites 保存结果为 34 文件 / 1884160 字节。
+- Saved version 19：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_ee6fd2c1ddc08191a03ca630a6e6d6e6`；Deployment `appgdep_6ac3405fba6481918b07bad25d64b655`，2026-10-05 14:15（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin，没有为确认部署抓取线上 URL。
+- 下一步只请用户核对十一处圆心与底图归属，明确最终确认后按 floor 加入正式标注、将核对页改为已确认基准，再问 Vertigo 名称。不重问 Train 名称或已确认八图；云端剩余验收保持暂缓。未新增 SQL、改 Auth、启动本机服务、开通收费资源或实现道具库。随后仅提交 / 推送此发布记录，不重复部署产品。
