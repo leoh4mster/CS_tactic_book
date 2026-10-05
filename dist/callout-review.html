@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="查看已确认的地图点位基准；本页临时调整不会修改团队战术。">
+  <meta name="description" content="核对地图候选点位或查看已确认基准；本页临时调整不会修改团队战术。">
   <title>Dust2 点位核对 · CS2 战术本</title>
   <link rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="callout-review.css">
@@ -20,9 +20,14 @@
       <a href="callout-review.html?map=Anubis" data-review-map="Anubis">Anubis · 已确认基准</a>
       <a href="callout-review.html?map=Cache" data-review-map="Cache">Cache · 已确认基准</a>
       <a href="callout-review.html?map=Overpass" data-review-map="Overpass">Overpass · 已确认基准</a>
+      <a href="callout-review.html?map=Train" data-review-map="Train">Train · 待核对位置</a>
     </nav>
     <h1><span id="review-map-name">Dust2</span> <small id="review-batch">第 1 批 · 9 个点位</small></h1>
     <p id="review-boundary" class="boundary">这些名称与基准位置已确认，并已加入正式战术地图。圆心是文字锚点，不代表整个区域边界；本页后续调整仍需重新确认。</p>
+    <div id="review-floor-controls" class="floor-controls" hidden>
+      <label for="review-floor">查看底图 <select id="review-floor"></select></label>
+      <span id="review-floor-status" class="boundary"></span>
+    </div>
     <div class="review-layout">
       <figure class="board">
         <svg id="review-map" viewBox="0 0 1000 1000" role="img" aria-labelledby="map-title map-description">
@@ -39,13 +44,14 @@
         <div class="coordinate-editor">
           <h3 id="selected-point">选择点位</h3>
           <p id="review-point-description" class="boundary"></p>
+          <label id="point-floor-field" class="point-floor-field" for="point-floor" hidden>点位所属底图 <select id="point-floor"></select></label>
           <div class="coordinates">
             <label for="point-x">X <input id="point-x" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>
             <label for="point-y">Y <input id="point-y" type="number" min="0" max="1000" step="1" inputmode="numeric"></label>
           </div>
           <button id="reset-point" type="button">重置当前点位</button>
         </div>
-        <p class="boundary">本页不保存位置，也不会修改战术。切换地图、关闭或刷新会还原初始图；请先把反馈复制回聊天。</p>
+        <p class="boundary">本页不保存位置，也不会修改战术。切换底图保留临时调整；切换地图、关闭或刷新会还原初始图，请先把反馈复制回聊天。</p>
         <button id="copy-feedback" class="primary" type="button">复制位置反馈</button>
         <p id="review-status" role="status" aria-live="polite"></p>
         <label class="feedback-label" for="review-feedback">位置反馈</label>

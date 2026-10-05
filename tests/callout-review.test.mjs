@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, cacheCandidates, overpassCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
+import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, cacheCandidates, overpassCandidates, trainCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
 import { callouts } from '../dist/callouts.js';
 
 async function harness(clipboard, search = '') {
@@ -71,7 +71,8 @@ test('map queries select bundled data only and invalid values retain the Dust2 b
   assert.equal(reviewMapName('?map=Anubis'),'Anubis');assert.equal(reviewMapName('?map=anubis'),'Anubis');
   assert.equal(reviewMapName('?map=Cache'),'Cache');assert.equal(reviewMapName('?map=cache'),'Cache');
   assert.equal(reviewMapName('?map=Overpass'),'Overpass');assert.equal(reviewMapName('?map=overpass'),'Overpass');
-  for(const search of ['', '?map=Train', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
+  assert.equal(reviewMapName('?map=Train'),'Train');assert.equal(reviewMapName('?map=train'),'Train');
+  for(const search of ['', '?map=Vertigo', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
   assert.throws(()=>reviewText([], '__proto__'),/Unsupported review map/);
 });
 
@@ -231,4 +232,54 @@ test('Overpass confirmed baseline keeps later page feedback isolated from editor
   h.node('#reset-point').handlers.click();
   assert.equal(h.node('#review-feedback').value,initial);
   assert.match(h.node('#review-status').textContent,/已确认基准/);
+});
+
+test('Train name approval does not approve coordinates or radar-layer assignments',()=>{
+  assert.deepEqual(trainCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','A1','绿通','红楼梯','B 二楼','高坡','低坡','警中']);
+  assert.ok(trainCandidates.every(point=>point.nameConfirmed===true));
+  assert.equal(new Set(trainCandidates.map(point=>point.number)).size,11);
+  assert.equal(reviewMaps.Train.positionsConfirmed,false);assert.equal(callouts.Train,undefined);
+  for(const point of trainCandidates){
+    assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);
+    assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);
+    assert.ok(Object.hasOwn(reviewMaps.Train.layers,point.floor));
+  }
+  const initial=reviewText(trainCandidates,'Train');
+  assert.match(initial,/候选位置及底图归属尚未确认/);assert.match(initial,/11\. 警中/);
+  assert.match(initial,/底图=下层（lower）/);assert.doesNotMatch(initial,/与已确认基准一致|名称待确认/);
+  const changed=trainCandidates.map(point=>({...point,floor:'lower'}));
+  assert.match(reviewText(changed,'Train'),/本页临时调整/);
+});
+
+test('Train floor selection, reassignment, reset and full feedback stay page-local',async()=>{
+  const original=structuredClone(trainCandidates),official=structuredClone(callouts);
+  let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Train');
+  const select=number=>h.node('#point-list').handlers.click({target:{closest:()=>({dataset:{point:String(number)}})}});
+  assert.equal(h.node('#review-floor-controls').hidden,false);
+  assert.equal(h.node('#review-image').attributes.href,'maps/train.png');
+  assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="7"/);
+  select(7);assert.equal(h.node('#review-image').attributes.href,'maps/train_lower.png');
+  assert.match(h.node('#review-markers').innerHTML,/data-point="7"/);assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="8"/);
+  h.clickMap(410,420);
+  h.node('#review-floor').value='upper';h.node('#review-floor').handlers.change();
+  select(7);assert.equal(h.node('#point-x').value,410);assert.equal(h.node('#point-y').value,420);
+  h.node('#point-floor').value='upper';h.node('#point-floor').handlers.change();
+  assert.equal(h.node('#review-image').attributes.href,'maps/train.png');
+  await h.node('#copy-feedback').handlers.click();
+  assert.match(copied,/7\. 红楼梯：x=410, y=420，底图=上层（upper）/);
+  assert.equal(copied.split('\n').length,12);assert.match(copied,/位置及底图归属尚未确认/);
+  h.node('#point-floor').value='https://example.com';h.node('#point-floor').handlers.change();
+  assert.equal(h.node('#point-floor').value,'upper');
+  // No points remain on lower: a map click must not move a hidden upper point.
+  h.node('#review-floor').value='lower';h.node('#review-floor').handlers.change();
+  const before=h.node('#review-feedback').value;h.clickMap(1,1);assert.equal(h.node('#review-feedback').value,before);
+  assert.match(h.node('#review-status').textContent,/先选择点位/);
+  h.node('#reset-point').handlers.click();
+  assert.equal(h.node('#review-image').attributes.href,'maps/train_lower.png');
+  assert.equal(h.node('#review-feedback').value,reviewText(original,'Train'));
+  assert.deepEqual(trainCandidates,original);assert.deepEqual(callouts,official);
+  const other=await harness({writeText:async()=>{}},'?map=Overpass');
+  assert.equal(other.node('#review-floor-controls').hidden,true);
+  assert.equal(other.node('#point-floor-field').hidden,true);
 });
