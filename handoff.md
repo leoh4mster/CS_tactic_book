@@ -252,3 +252,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库已同步实现提交；本地归档 `/private/tmp/cs2-tactic-book-cache-confirmed.tar.gz`，37 个 tar 条目 / 1547908 字节，SHA-256 `65afb38a1b4659e840a2f7e843dbff489c4de9fa7db89d130b4b2f9d27034eed`。Sites 保存结果记录 34 个文件 / 1873920 字节。
 - Saved version 16：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_477c72cf41c881919eebfd50cb56d92f`；Deployment `appgdep_6ac2884010b0819199813817ad52322d`，2026-10-05 01:09（Asia/Shanghai）返回 `succeeded`，公网 URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用原 Site / public 范围，凭据仅经隐藏 stdin，没有抓取线上网址代替原生终态确认。
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收继续暂缓；下一张按顺序为 Overpass，必须先确认中文名称，再做编号图，不重问 Cache。
+
+## Overpass 名称确认与编号核对页：本轮交付
+
+- 2026-10-05，用户确认第一批十四个名称，仅将连接改为下水道。因此 9 号名称采用下水道，其他十三名保持；坐标尚未获用户确认，不加入 `callouts.Overpass`。正式七图 73 处保持。
+- 编号入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Overpass ，首页与核对导航均有入口；复用现有雷达与 1000 SVG 坐标，下水道 / 工地 / 长管 / 短管附简短区域说明。十四处候选可以选择 / 点击调整 / 输入 X/Y / 重置 / 复制，全部仅在本页内存，反馈持续注明位置尚未确认。
+- 实现提交 `64fa3faace1af0970088bf0cbdb195c7646a164f`，普通 HTTP/1.1 push 成功同步 GitHub main，本地 HEAD / origin/main 已核对一致；没有 API 回退或强推。语法检查、97 项自动测试及整合构建通过；新增回归保护名称确认与位置批准分开，页内移动 / 复制 / 重置不改变正式数据及候选原副本。没有代理浏览器或手机视觉验收，位置准确性由用户下一轮核对。
+- 同一 Sites 源库已同步实现提交；本地归档 `/private/tmp/cs2-tactic-book-overpass-review.tar.gz`，37 个 tar 条目 / 1548334 字节，SHA-256 `ec5fcfb0027eca7b305e18f226bbad65b23f8e0a35c1ea1d9d0ec267dab9d252`；Sites 保存结果记录 34 个文件 / 1884160 字节。
+- Saved version 17：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_57524850887881919569a0a59788c17f`；Deployment `appgdep_6ac3380a05e08191a027125c5f667b2c`，2026-10-05 13:39（Asia/Shanghai）返回 `succeeded` 与原公网 URL。沿用原 Site / public 范围，凭据仅经隐藏 stdin，未抓取线上 URL 代替原生部署结果。
+- 下一步请用户检查十四个圆心，确认后才将最终坐标加入正式地图，再继续 Train；下水道不重问旧名。未新增 SQL、账号设置、收费资源、本机服务或道具库，云端剩余验收继续暂缓。此节只记录已发布结果，作为单独文档提交同步 GitHub，无需再次发布产品。
