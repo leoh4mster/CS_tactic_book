@@ -285,3 +285,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-train-review.tar.gz`，本地 1550050 字节，SHA-256 `d760e4db321894bac384d874d396bc744d625086e9f8e4d8e8b49bfa95421a06`；Sites 保存结果为 34 文件 / 1884160 字节。
 - Saved version 19：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_ee6fd2c1ddc08191a03ca630a6e6d6e6`；Deployment `appgdep_6ac3405fba6481918b07bad25d64b655`，2026-10-05 14:15（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin，没有为确认部署抓取线上 URL。
 - 下一步只请用户核对十一处圆心与底图归属，明确最终确认后按 floor 加入正式标注、将核对页改为已确认基准，再问 Vertigo 名称。不重问 Train 名称或已确认八图；云端剩余验收保持暂缓。未新增 SQL、改 Auth、启动本机服务、开通收费资源或实现道具库。随后仅提交 / 推送此发布记录，不重复部署产品。
+
+## Train 正式标注与 A1 移除：本轮交付
+
+- 2026-10-05，用户提供十一点完整反馈并明确移除 5 号 A1、“其余已经改好”。据此确认保留的十处名称 / 坐标 / 底图归属；9 号高坡改为 (394,915)、10 号低坡改为 (341,709)，其余八处及全部 floor 保持。正式 `callouts.Train.upper` 九处，`lower` 仅红楼梯 (380,399)，九图共 97 处。移除只针对点位列表和正式标注，用户战术目标 / 任务 / 文字 / 站位不变；此前源码在 Git 历史中可恢复。
+- 实现提交 `7ecaff942eea7c85257754e08c3d63bf7ef458db`，普通 HTTP/1.1 push 已成功同步 GitHub main，HEAD / origin/main 核对相同。核对入口 https://cs2-tactic-book.phamlan1983bn.chatgpt.site/callout-review.html?map=Train 已改为已确认基准，首页 / 导航 / 素材说明同步；保留原编号 1—4、6—11，旧候选辨认说明移除。后续移动或改变 floor 仍是未确认页内反馈，重置恢复批准基准，复制不写入正式数据。
+- 语法检查、101 项自动测试及整合构建通过。新增十锚点 / 高低坡修正 / A1 不存在 / 两层归属精确回归，核对副本按 floor 与正式数据一致；既有八图保持，实际页面源码 DOM 替身继续验证底图切换 / 修改 / 重置隔离。不扩写为代理浏览器、游戏最新补丁或道具精度验证。
+- 同一 Sites 源库同步实现提交；归档 `/private/tmp/cs2-tactic-book-train-confirmed.tar.gz`，本地 1549735 字节，SHA-256 `317ebe2fac5435045de6ad043758bc4f93dafcf61393442aa1499ed9ccbc1465`；Sites 保存结果 34 文件 / 1884160 字节。
+- Saved version 20：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_425d47d66ad48191a78505180d00c477`；Deployment `appgdep_6ac342edb67481918fc74db889b0f53b`，2026-10-05 14:25（Asia/Shanghai）返回 `succeeded` 与原网址 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin；没有为确认发布抓取线上 URL。
+- 下一张 Vertigo 先确认约十二个基础名称，再做分层编号页核对坐标 / 底图归属；在用户答复前不新增 Vertigo 标注。不重问 Train 最终反馈，云端剩余验收仍按用户要求暂缓。没有 SQL / Auth / 成员操作、真实战术读写、本机服务、付费资源或道具库。本发布记录单独提交 / 推送 GitHub，不重复部署产品。
