@@ -80,6 +80,29 @@ export const cacheCandidates = [
   { number: 12, name: '叉车', x: 415, y: 330, nameConfirmed: true },
 ];
 
+// Fourteen Overpass names confirmed on 2026-10-05, including 下水道.
+// These visual anchor proposals remain review-only until position confirmation.
+export const overpassCandidates = [
+  { number: 1, name: 'A 点', x: 493, y: 205, nameConfirmed: true },
+  { number: 2, name: 'B 点', x: 703, y: 322, nameConfirmed: true },
+  { number: 3, name: '匪家', x: 654, y: 918, nameConfirmed: true },
+  { number: 4, name: '警家', x: 435, y: 83, nameConfirmed: true },
+  { number: 5, name: 'A 大', x: 215, y: 518, nameConfirmed: true },
+  { number: 6, name: '厕所', x: 410, y: 435, nameConfirmed: true },
+  { number: 7, name: '喷泉', x: 431, y: 708, nameConfirmed: true },
+  { number: 8, name: '游乐园', x: 415, y: 811, nameConfirmed: true },
+  { number: 9, name: '下水道', x: 501, y: 526, nameConfirmed: true,
+    description: '厕所侧下楼通向 B 区域的室内楼梯与通道；请核对圆心位置。' },
+  { number: 10, name: '工地', x: 583, y: 433, nameConfirmed: true,
+    description: 'B 点靠近短管一侧的施工区域；请核对圆心位置。' },
+  { number: 11, name: '长管', x: 810, y: 520, nameConfirmed: true,
+    description: '匪方通往 B 点的大管道（Monster）；请核对圆心位置。' },
+  { number: 12, name: '短管', x: 572, y: 529, nameConfirmed: true,
+    description: '通往 B 水侧的小管道；请核对圆心位置。' },
+  { number: 13, name: '银行', x: 526, y: 124, nameConfirmed: true },
+  { number: 14, name: '卡车', x: 425, y: 202, nameConfirmed: true },
+];
+
 export const reviewMaps = {
   Dust2: { points: dust2Candidates, image: 'maps/dust2.png', positionsConfirmed: true },
   Inferno: { points: infernoCandidates, image: 'maps/inferno.png', positionsConfirmed: true },
@@ -87,6 +110,7 @@ export const reviewMaps = {
   Anubis: { points: anubisCandidates, image: 'maps/anubis.png', positionsConfirmed: true },
   Cache: { points: cacheCandidates, image: 'maps/cache.png', positionsConfirmed: true,
     notice: 'Cache 使用网站现有的历史底图，不保证与当前游戏版本一致。' },
+  Overpass: { points: overpassCandidates, image: 'maps/overpass.png', positionsConfirmed: false },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.

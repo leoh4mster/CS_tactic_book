@@ -19,7 +19,7 @@ GitHub 为 `leoh4mster/CS_tactic_book` 私有仓库。push 与网站部署独立
 
 - 十图、T / CT 分类、搜索、草稿 / 可用 / 归档、五个临时角色、任务 / 说明、SVG 站位 / 直线路线 / 道具 / 文字、拖动 / 删除 / 撤销、讲解、分层地图。
 - 用户之前反馈已修正：地图上方 1—5 号入口；新步骤只复制站位与楼层，任务、说明、路线、道具和文字清空。用户已测试通过。
-- Mirage 原“楼梯” → “跳台”（610,622），原“跳台” → “匪跳”（683,650）。Dust2 / Mirage / Inferno / Ancient / Nuke / Anubis / Cache 共 73 处名称位置用户已确认并加入正式地图。Cache 的 A 门 → 蓝门、Z字口 → VIP，十二处最终位置按用户完整反馈固化；Overpass / Train / Vertigo 新增名称前必须逐项问用户。
+- Mirage 原“楼梯” → “跳台”（610,622），原“跳台” → “匪跳”（683,650）。Dust2 / Mirage / Inferno / Ancient / Nuke / Anubis / Cache 共 73 处名称位置用户已确认并加入正式地图。Overpass 十四个名称已确认，连接 → 下水道；全部位置仍待编号图核对。Train / Vertigo 新增名称前必须逐项问用户。
 - 整套删除 / 回收站 / 完整恢复，用户已测试本机版本通过。没有永久删除 / 清空回收站。
 - 官方 Supabase SDK 邮箱密码注册 / 登录 / 设备退出，多团队、真实成员、队长单次 7 天邀请 / 撤销 / 移除。邀请只存摘要，接收 fragment 后从地址栏去除，昵称不决定权限。
 - 首页 → 真实团队 → 打开团队战术库。账号与编辑器同源，通过窄化团队 API 桥接；密码 / token 不传入 iframe，缺 bridge 的云端入口直接拒绝，不回退本地示例。
@@ -40,6 +40,7 @@ GitHub 为 `leoh4mster/CS_tactic_book` 私有仓库。push 与网站部署独立
 - Ancient 基准入口 /callout-review.html?map=Ancient：首页 / 核对导航均可进入，复用现有雷达。遗迹 / 黑屋 / VIP 均按用户指定；十一处名称与最终坐标已确认，基准副本与正式 callouts.Ancient.upper 一致，不再显示“红房”候选名 / 描述或待确认虚线。选择 / 点击调整 / 重置 / 复制仍只在页内存，后续移动不自动改正式标注或用户战术。
 - Anubis 基准入口 /callout-review.html?map=Anubis：首页与核对导航均可进入，十二处名称 / 位置已确认，副本与正式 callouts.Anubis.upper 一致，四处改名原坐标保持。去掉旧桥上 / 水下候选说明，没有新分层切换。选择 / 调整 / 重置 / 复制仍只在页内，未来移动需重新确认，不自动修改正式标注、账号或战术数据。
 - Cache 基准入口 /callout-review.html?map=Cache：首页与核对导航可进入。十二个名称 / 圆心均获用户完整反馈并加入 `callouts.Cache.upper`；蓝门 / VIP 按用户更名，5—10 号坐标按反馈调整。页面继续明确沿用历史底图，不保证当前版本；B 二楼不表示新增分层。选择 / 调整 / 重置 / 复制仅在页内，后续调整不存储、不读写账号 / 战术，也不自动修改正式基准。
+- Overpass 候选入口 /callout-review.html?map=Overpass：首页与核对导航可进入。十四个名称已确认，9 号按用户指定改为下水道；候选圆心全部待核对。下水道 / 工地 / 长管 / 短管附辨认说明，复用现有单张雷达，没有新增楼层。选择 / 调整 / 重置 / 复制仅在页内，未加入 `callouts.Overpass`，不读写账号或战术。
 - docs/cloud-acceptance.md 第一轮 3 步编辑权接力已获用户确认；历史 / 回收站按用户要求暂缓，当前只确认地图。以后用户主动恢复再分轮做剩余云端验收。
 
 ## 需求与范围
@@ -60,7 +61,7 @@ GitHub 为 `leoh4mster/CS_tactic_book` 私有仓库。push 与网站部署独立
 | `dist/cloud-store.js` | 异步队列、草稿、确认、租约、版本、重试、云端副本导入 |
 | `dist/model.js` / `storage.js` / `backup.js` / `recycle.js` | 原模型 / 本机保护 / 备份 / 回收站候选 |
 | `dist/callouts.js` / `docs/callout-review.md` | 已确认点位与新增确认规则 |
-| `dist/callout-review.html` / `.css` / `.js` / `callout-candidates.js` | Dust2 / Inferno / Ancient / Anubis / Cache 已确认基准；临时调整、复制反馈，不自动修改正式标注 |
+| `dist/callout-review.html` / `.css` / `.js` / `callout-candidates.js` | Dust2 / Inferno / Ancient / Anubis / Cache 已确认基准及 Overpass 候选位置；临时调整、复制反馈，不自动修改正式标注 |
 | `collaboration/app.js` / `client.js` | Auth / 真实团队界面、同源桥接与官方 SDK RPC 适配 |
 | `collaboration/config.js` | 公钥 / URL 校验，拒绝管理员密钥 |
 | `collaboration/server.mjs` | 整合版回环预览，固定公共输出根目录，CSP / no-referrer |
@@ -95,6 +96,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 本轮 Anubis 正式标注：语法检查与 92 项自动测试通过；新增十二个精确锚点 / 四项原样名称回归，保护全部坐标不变。核对基准与正式数据一致；后续调整 / 复制 / 重置仍只在页内，调整标为尚未确认，不能改正式地图。六图共 61 处；精确位置由用户核对确认，不是代理浏览器 / 3D 高度或最新补丁验证。
 - Cache 名称确认与候选页本轮：语法检查与 95 项自动测试通过；新增 3 项覆盖十二个已确认名称、位置候选 / 正式数据隔离、历史底图提示及页面选择 / 调整 / 复制 / 重置。正式六图 61 处不变；Cache 坐标仍待用户视觉核对，自动测试不是浏览器或当前版本地图验证。
 - 本轮 Cache 正式标注：语法检查与 96 项自动测试通过；新增十二个最终锚点精确回归，核对基准与 `callouts.Cache.upper` 一致。七图共 73 处；Cache 历史底图提示保留，精确位置来自用户“调整完毕”的完整反馈，不是代理浏览器、最新补丁或投掷精度验证。
+- 本轮 Overpass 编号核对页：语法检查与 97 项自动测试通过；新增候选页确认状态 / 选择 / 调整 / 复制 / 重置回归，保护名称确认不被当作位置批准，且正式数据与候选原副本不受页内移动影响。正式七图 73 处保持；全部十四个位置待用户视觉核对。
 
 ## 遇到的问题与解决
 
@@ -137,7 +139,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 
 ## 下一步
 
-1. 下一张按既定顺序为 Overpass：先逐项请用户确认中文名称，再做编号图核对位置；之后 Train / Vertigo 同样处理。已确认的 Dust2 / Mirage / Inferno / Ancient / Nuke / Anubis / Cache 不重问、不自行移动。
+1. 请用户核对 Overpass 编号图十四个圆心；名称均已确认，9 号下水道不重问旧名。明确确认位置后再加入正式地图。之后 Train / Vertigo 同样先确认中文名称，再核对编号图位置。已确认的七图不重问、不自行移动。
 2. 在 Supabase Authentication → URL Configuration 将 Site URL 与 Redirect URLs 设为完整公网 HTTPS 地址；可保留本机精确地址。代理没有替用户修改。关闭验证时普通密码注册不依赖邮件回跳，后续邮件需要正确配置。
 3. 如需迁移旧战术，先导出磁盘备份，再选一个来源团队上传到真实团队；不自动上传。
 4. 根据真实反馈修复编辑 / 网络边界，补完整浏览器、真实手机、并发邀请和过期租约验收；保留当前回归，不用重要战术做第一次故障测试。
@@ -241,7 +243,7 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 没有新增 SQL、改 Auth / 成员、读写真实战术、开通收费资源、启动本机服务或实现道具库。云端剩余验收保持暂缓；下一步只请用户核对 Cache 十二个圆心，明确确认后加入正式地图，再继续 Overpass。
 - 此节作为单独文档提交同步 GitHub，不改变上方已部署产品源码，不需要再次发布。
 
-## Cache 正式标注：本轮交付
+## Cache 正式标注：历史交付
 
 - 2026-10-05，用户提交 Cache 十二处完整位置反馈并明确“调整完毕”。1—4、11、12 号保持原坐标；5 中路改为 (482,525)、6 A 厅改为 (469,316)、7 蓝门改为 (400,188)、8 B 厅改为 (423,699)、9 管道改为 (412,643)、10 VIP 改为 (273,575)。全部名称 / 位置已写入 `callouts.Cache.upper`，正式七图共 73 处。
 - 实现提交 `e7ca8f205fac7ee0be1ec6a95028ee930555934c`。普通 GitHub HTTP/1.1 push 触发 30 秒低速超时；随后使用已检查的 Git database API 同步同一 tree / commit SHA，只允许 `force=false` 快进，最终确认 GitHub main、本地 HEAD 与 origin/main 一致，没有强推或改写提交。
