@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, cacheCandidates, overpassCandidates, trainCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
+import { dust2Candidates, infernoCandidates, ancientCandidates, anubisCandidates, cacheCandidates, overpassCandidates, trainCandidates, vertigoCandidates, reviewMaps, reviewMapName, reviewPointLabel, reviewText } from '../dist/callout-candidates.js';
 import { callouts } from '../dist/callouts.js';
 
 async function harness(clipboard, search = '') {
@@ -72,7 +72,8 @@ test('map queries select bundled data only and invalid values retain the Dust2 b
   assert.equal(reviewMapName('?map=Cache'),'Cache');assert.equal(reviewMapName('?map=cache'),'Cache');
   assert.equal(reviewMapName('?map=Overpass'),'Overpass');assert.equal(reviewMapName('?map=overpass'),'Overpass');
   assert.equal(reviewMapName('?map=Train'),'Train');assert.equal(reviewMapName('?map=train'),'Train');
-  for(const search of ['', '?map=Vertigo', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
+  assert.equal(reviewMapName('?map=Vertigo'),'Vertigo');assert.equal(reviewMapName('?map=vertigo'),'Vertigo');
+  for(const search of ['', '?map=de_vertigo', '?map=__proto__', '?map=https://example.com/map.png', '?map=%3Cimg%3E']) assert.equal(reviewMapName(search),'Dust2');
   assert.throws(()=>reviewText([], '__proto__'),/Unsupported review map/);
 });
 
@@ -285,4 +286,51 @@ test('Train floor selection, reassignment, reset and full feedback stay page-loc
   const other=await harness({writeText:async()=>{}},'?map=Overpass');
   assert.equal(other.node('#review-floor-controls').hidden,true);
   assert.equal(other.node('#point-floor-field').hidden,true);
+});
+
+test('Vertigo approved names remain separate from unconfirmed coordinates and floors',()=>{
+  assert.deepEqual(vertigoCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','中路','A 坡','B 楼梯','沙袋','B 电箱','脚手架','电梯','电梯房']);
+  assert.deepEqual(vertigoCandidates.map(point=>point.number),Array.from({length:12},(_,index)=>index+1));
+  assert.ok(vertigoCandidates.every(point=>point.nameConfirmed===true));
+  assert.equal(reviewMaps.Vertigo.positionsConfirmed,false);assert.equal(callouts.Vertigo,undefined);
+  for(const point of vertigoCandidates){
+    assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);
+    assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);
+    assert.ok(Object.hasOwn(reviewMaps.Vertigo.layers,point.floor));
+  }
+  assert.equal(new Set(vertigoCandidates.map(point=>`${point.floor},${point.x},${point.y}`)).size,12);
+  const initial=reviewText(vertigoCandidates,'Vertigo');
+  assert.match(initial,/候选位置及底图归属尚未确认/);
+  assert.match(initial,/11\. 电梯：/);assert.match(initial,/12\. 电梯房：/);
+  assert.doesNotMatch(initial,/与已确认基准一致|名称待确认|梯子房/);
+});
+
+test('Vertigo floor review keeps Elevator and the renamed lower room independent',async()=>{
+  const original=structuredClone(vertigoCandidates),official=structuredClone(callouts);
+  let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Vertigo');
+  const select=number=>h.node('#point-list').handlers.click({target:{closest:()=>({dataset:{point:String(number)}})}});
+  assert.equal(h.document.title,'Vertigo 点位核对 · CS2 战术本');
+  assert.equal(h.node('#review-image').attributes.href,'maps/vertigo.png');
+  assert.match(h.node('#review-batch').textContent,/12 个点位/);
+  assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="3"|data-point="12"/);
+  select(12);assert.equal(h.node('#selected-point').textContent,'12. 电梯房');
+  assert.equal(h.node('#review-image').attributes.href,'maps/vertigo_lower.png');
+  assert.match(h.node('#review-markers').innerHTML,/data-point="12"/);
+  assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="11"/);
+  h.clickMap(480,610);
+  select(11);assert.equal(h.node('#selected-point').textContent,'11. 电梯');
+  assert.equal(h.node('#review-image').attributes.href,'maps/vertigo.png');
+  select(12);assert.equal(h.node('#point-x').value,480);assert.equal(h.node('#point-y').value,610);
+  h.node('#point-floor').value='upper';h.node('#point-floor').handlers.change();
+  await h.node('#copy-feedback').handlers.click();
+  assert.equal(copied.split('\n').length,13);
+  assert.match(copied,/12\. 电梯房：x=480, y=610，底图=上层（upper）/);
+  assert.match(copied,/本页临时调整，位置及底图归属尚未确认/);
+  assert.ok(copied.includes(`11. 电梯：x=${original[10].x}, y=${original[10].y}，底图=上层（upper）`));
+  h.node('#reset-point').handlers.click();
+  assert.equal(h.node('#review-image').attributes.href,'maps/vertigo_lower.png');
+  assert.equal(h.node('#review-feedback').value,reviewText(original,'Vertigo'));
+  assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.deepEqual(vertigoCandidates,original);assert.deepEqual(callouts,official);
 });
