@@ -308,3 +308,12 @@ Node 24；先 npm ci。npm run dev 为整合版 4173，npm run dev:collaboration
 - 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-vertigo-review.tar.gz`，本地 1550631 字节，SHA-256 `fbd8f50c7490e46036f0953aa4697c8c06772d0843cdd52ed536f3edb3aafb88`；Sites 保存结果 34 文件 / 1894400 字节。
 - Saved version 21：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_ef243c7a447c8191acbdda1a70234123`；Deployment `appgdep_6ac346d0838481918467576eee9a82bd`，2026-10-05 14:42（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin，没有为确认发布抓取线上 URL。
 - 下一步只请求用户核对十二处圆心与底图归属，尤其 8 沙袋、10 脚手架、11 电梯、12 电梯房及跨层坡道，明确最终反馈后才加入正式标注。不重问十二名或已确认九图，不自动恢复暂缓的云端验收或开始道具库。未新增 SQL、改 Auth / 成员、读写真实战术、启动本机服务或开通收费资源。本发布记录随后单独提交并经同 SHA 快进流程同步 GitHub，不重复部署产品。
+
+## Vertigo 最终确认与正式标注：本轮交付
+
+- 2026-10-05，用户明确“全部位置正确，无需改动”。十二个已确认名称、坐标及底图归属原样加入 `callouts.Vertigo`：上层十处，下层匪家 (410,744) / 电梯房 (469,607) 两处。11 号电梯 (543,480) 仍在上层，与 12 号电梯房独立；没有改动其他九图、雷达素材或任何用户战术。十图第一批共 109 处完成，新增点位仍须先问用户。
+- 实现提交 `d9cd7ca9c6e9b30cf1d3012cbc0a320dbbe289b2` 已通过普通 HTTP/1.1 push 同步 GitHub main，HEAD / origin/main 核对相同，本次无需 API 恢复。首页 / 核对导航改为已确认基准，素材说明更新为十图第一批 109 处，过时的候选辨认说明移除。核对页初始复制标“与已确认基准一致”；后续改变坐标或仅改变 floor 仍标“本页临时调整，尚未确认”，重置恢复批准基准，不自动改正式数据。
+- 语法检查、104 项自动测试及整合构建通过。新增十二个精确坐标 / floor 回归，基准与正式上层十处 / 下层两处一致；原两处电梯独立选择、自动换层、修改保留、全量复制、重置与临时调整隔离回归保持。坐标批准来自用户，DOM 替身不代表代理浏览器、真实并发、最新补丁或道具投掷精度验收。
+- 同一 Sites 源库已同步实现提交；归档 `/private/tmp/cs2-tactic-book-vertigo-confirmed.tar.gz`，本地 1550337 字节，SHA-256 `00b88ac9e1b420be66206fc8a58f3faf916168f24d746d2e1f49c3e661d71e45`；Sites 保存结果 34 文件 / 1894400 字节，归一化 tar SHA-256 `922edf6d98077b4d86c015ef48f55576851b2b32c697f1efaebbfb75ba7f26d1`。
+- Saved version 22：`appgprj_6ac0b5a4fdf881919e2aa79fad380b73~appgver_b7a72c6ec7fc8191bc2307f67c298489`；Deployment `appgdep_6ac34b0caba88191b20ca2112ec92053`，2026-10-05 15:00（Asia/Shanghai）返回 `succeeded`，URL 保持 https://cs2-tactic-book.phamlan1983bn.chatgpt.site 。沿用同一 Site / public 范围，凭据仅经隐藏 stdin，过期后申请同 Site 新凭据；没有为确认发布抓取线上 URL。当前未提供用户预览工具，没有启动本机服务。
+- 下一步先与用户确认产品优先级，建议邮箱找回密码，或由用户选择进入独立道具瞄点库并先确认上传 / 浏览范围。没有自动恢复暂缓的云端验收，未新增 SQL、改 Auth / 成员、读写真实战术或开通付费资源。本发布记录单独提交 / 推送 GitHub，不重复部署产品。
