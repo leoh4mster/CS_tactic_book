@@ -70,6 +70,18 @@ test('Overpass retains all fourteen final anchors from the approved user feedbac
   assert.ok(!callouts.Overpass.upper.some(point => point[2] === '连接'));
 });
 
+test('Train final anchors retain approved floors, omit A1, and keep corrected ramps', () => {
+  assert.deepEqual(callouts.Train, {
+    upper: [
+      [646,524,'A 点'],[544,808,'B 点'],[182,177,'匪家'],
+      [909,816,'警家'],[813,271,'绿通'],[370,503,'B 二楼'],
+      [394,915,'高坡'],[341,709,'低坡'],[651,645,'警中'],
+    ],
+    lower: [[380,399,'红楼梯']],
+  });
+  assert.ok(!Object.values(callouts.Train).flat().some(point=>point[2]==='A1'));
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -87,5 +99,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 87);
+  assert.equal(count, 97);
 });

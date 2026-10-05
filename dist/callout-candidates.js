@@ -99,28 +99,19 @@ export const overpassCandidates = [
   { number: 14, name: '卡车', x: 457, y: 251, nameConfirmed: true },
 ];
 
-// Names approved on 2026-10-05, with Connector renamed to 警中.
-// Coordinates and radar-layer assignments are proposals, NOT editor labels.
+// Review-page copy of ten Train anchors and asset floors confirmed on 2026-10-05.
+// A1 (#5) was removed; retain other numbers to match the user's feedback.
 export const trainCandidates = [
   { number: 1, name: 'A 点', x: 646, y: 524, floor: 'upper', nameConfirmed: true },
   { number: 2, name: 'B 点', x: 544, y: 808, floor: 'upper', nameConfirmed: true },
   { number: 3, name: '匪家', x: 182, y: 177, floor: 'upper', nameConfirmed: true },
-  { number: 4, name: '警家', x: 909, y: 816, floor: 'upper', nameConfirmed: true,
-    description: '候选圆心放在 B 区右侧后方，请核对你们使用的出生区域位置。' },
-  { number: 5, name: 'A1', x: 491, y: 292, floor: 'upper', nameConfirmed: true,
-    description: '按已确认叫法，指匪方进入 A 区的主入口，不是警家一侧通道。' },
-  { number: 6, name: '绿通', x: 813, y: 271, floor: 'upper', nameConfirmed: true,
-    description: '候选圆心放在 A 区右上方长通道中段，请核对位置。' },
-  { number: 7, name: '红楼梯', x: 380, y: 399, floor: 'lower', nameConfirmed: true,
-    description: '先用下层底图辨认 A 区左侧楼梯出口；若你们指上端，可修改所属底图和圆心。' },
-  { number: 8, name: 'B 二楼', x: 370, y: 503, floor: 'upper', nameConfirmed: true,
-    description: '暂放 A 区左侧通往 B 的室内高处走廊；请与高坡、低坡一起核对，必要时修改底图归属。' },
-  { number: 9, name: '高坡', x: 307, y: 730, floor: 'upper', nameConfirmed: true,
-    description: '暂放 B 区左侧较远的进场通路，请确认应该标在入口、坡身还是高台。' },
-  { number: 10, name: '低坡', x: 393, y: 641, floor: 'upper', nameConfirmed: true,
-    description: '暂放 B 区左上方下降入口，请与 B 二楼、高坡一起核对。' },
-  { number: 11, name: '警中', x: 651, y: 645, floor: 'upper', nameConfirmed: true,
-    description: '指 A、B 之间的警方回防通道；按你指定的名称，不再叫连接。' },
+  { number: 4, name: '警家', x: 909, y: 816, floor: 'upper', nameConfirmed: true },
+  { number: 6, name: '绿通', x: 813, y: 271, floor: 'upper', nameConfirmed: true },
+  { number: 7, name: '红楼梯', x: 380, y: 399, floor: 'lower', nameConfirmed: true },
+  { number: 8, name: 'B 二楼', x: 370, y: 503, floor: 'upper', nameConfirmed: true },
+  { number: 9, name: '高坡', x: 394, y: 915, floor: 'upper', nameConfirmed: true },
+  { number: 10, name: '低坡', x: 341, y: 709, floor: 'upper', nameConfirmed: true },
+  { number: 11, name: '警中', x: 651, y: 645, floor: 'upper', nameConfirmed: true },
 ];
 
 export const reviewMaps = {
@@ -131,9 +122,9 @@ export const reviewMaps = {
   Cache: { points: cacheCandidates, image: 'maps/cache.png', positionsConfirmed: true,
     notice: 'Cache 使用网站现有的历史底图，不保证与当前游戏版本一致。' },
   Overpass: { points: overpassCandidates, image: 'maps/overpass.png', positionsConfirmed: true },
-  Train: { points: trainCandidates, image: 'maps/train.png', positionsConfirmed: false,
+  Train: { points: trainCandidates, image: 'maps/train.png', positionsConfirmed: true,
     layers: { upper: { image: 'maps/train.png', label: '上层' }, lower: { image: 'maps/train_lower.png', label: '下层' } },
-    notice: '位置和底图归属都待确认。“上层 / 下层”沿用编辑器的两张雷达视图，不直接代表 A / B 区或绝对高度；可在点位编辑区调整所属底图。' },
+    notice: '5 号 A1 已按要求移除，其余编号保持。“上层 / 下层”沿用编辑器的两张雷达视图，不直接代表 A / B 区或绝对高度；本页后续修改底图归属仍需重新确认。' },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.

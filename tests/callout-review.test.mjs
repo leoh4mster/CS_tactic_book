@@ -234,19 +234,20 @@ test('Overpass confirmed baseline keeps later page feedback isolated from editor
   assert.match(h.node('#review-status').textContent,/已确认基准/);
 });
 
-test('Train name approval does not approve coordinates or radar-layer assignments',()=>{
-  assert.deepEqual(trainCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','A1','绿通','红楼梯','B 二楼','高坡','低坡','警中']);
+test('Train confirmed baseline matches editor floors without renumbering after A1 removal',()=>{
+  assert.deepEqual(trainCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','绿通','红楼梯','B 二楼','高坡','低坡','警中']);
   assert.ok(trainCandidates.every(point=>point.nameConfirmed===true));
-  assert.equal(new Set(trainCandidates.map(point=>point.number)).size,11);
-  assert.equal(reviewMaps.Train.positionsConfirmed,false);assert.equal(callouts.Train,undefined);
+  assert.deepEqual(trainCandidates.map(point=>point.number),[1,2,3,4,6,7,8,9,10,11]);
+  assert.equal(reviewMaps.Train.positionsConfirmed,true);
   for(const point of trainCandidates){
     assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);
     assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);
     assert.ok(Object.hasOwn(reviewMaps.Train.layers,point.floor));
   }
   const initial=reviewText(trainCandidates,'Train');
-  assert.match(initial,/候选位置及底图归属尚未确认/);assert.match(initial,/11\. 警中/);
-  assert.match(initial,/底图=下层（lower）/);assert.doesNotMatch(initial,/与已确认基准一致|名称待确认/);
+  assert.match(initial,/与已确认基准一致/);assert.match(initial,/11\. 警中/);
+  assert.match(initial,/底图=下层（lower）/);assert.doesNotMatch(initial,/名称待确认|尚未确认|5\. A1/);
+  for(const floor of ['upper','lower']) assert.deepEqual(callouts.Train[floor],trainCandidates.filter(point=>point.floor===floor).map(point=>[point.x,point.y,point.name]));
   const changed=trainCandidates.map(point=>({...point,floor:'lower'}));
   assert.match(reviewText(changed,'Train'),/本页临时调整/);
 });
@@ -257,7 +258,9 @@ test('Train floor selection, reassignment, reset and full feedback stay page-loc
   const select=number=>h.node('#point-list').handlers.click({target:{closest:()=>({dataset:{point:String(number)}})}});
   assert.equal(h.node('#review-floor-controls').hidden,false);
   assert.equal(h.node('#review-image').attributes.href,'maps/train.png');
-  assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  assert.match(h.node('#review-boundary').textContent,/已加入正式战术地图/);
+  assert.match(h.node('#review-batch').textContent,/10 个点位/);
+  assert.doesNotMatch(h.node('#point-list').innerHTML,/data-point="5"/);
   assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="7"/);
   select(7);assert.equal(h.node('#review-image').attributes.href,'maps/train_lower.png');
   assert.match(h.node('#review-markers').innerHTML,/data-point="7"/);assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="8"/);
@@ -268,7 +271,7 @@ test('Train floor selection, reassignment, reset and full feedback stay page-loc
   assert.equal(h.node('#review-image').attributes.href,'maps/train.png');
   await h.node('#copy-feedback').handlers.click();
   assert.match(copied,/7\. 红楼梯：x=410, y=420，底图=上层（upper）/);
-  assert.equal(copied.split('\n').length,12);assert.match(copied,/位置及底图归属尚未确认/);
+  assert.equal(copied.split('\n').length,11);assert.match(copied,/本页临时调整，尚未确认/);
   h.node('#point-floor').value='https://example.com';h.node('#point-floor').handlers.change();
   assert.equal(h.node('#point-floor').value,'upper');
   // No points remain on lower: a map click must not move a hidden upper point.
