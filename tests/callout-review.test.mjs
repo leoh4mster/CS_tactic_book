@@ -288,11 +288,15 @@ test('Train floor selection, reassignment, reset and full feedback stay page-loc
   assert.equal(other.node('#point-floor-field').hidden,true);
 });
 
-test('Vertigo approved names remain separate from unconfirmed coordinates and floors',()=>{
+test('Vertigo confirmed baseline matches the formal coordinates and floors',()=>{
   assert.deepEqual(vertigoCandidates.map(point=>point.name),['A 点','B 点','匪家','警家','中路','A 坡','B 楼梯','沙袋','B 电箱','脚手架','电梯','电梯房']);
   assert.deepEqual(vertigoCandidates.map(point=>point.number),Array.from({length:12},(_,index)=>index+1));
   assert.ok(vertigoCandidates.every(point=>point.nameConfirmed===true));
-  assert.equal(reviewMaps.Vertigo.positionsConfirmed,false);assert.equal(callouts.Vertigo,undefined);
+  assert.equal(reviewMaps.Vertigo.positionsConfirmed,true);
+  for(const floor of ['upper','lower']){
+    assert.deepEqual(vertigoCandidates.filter(point=>point.floor===floor).map(point=>[point.x,point.y,point.name]),callouts.Vertigo[floor]);
+  }
+  assert.ok(vertigoCandidates.every(point=>point.description===undefined));
   for(const point of vertigoCandidates){
     assert.ok(Number.isInteger(point.x)&&point.x>=0&&point.x<=1000);
     assert.ok(Number.isInteger(point.y)&&point.y>=0&&point.y<=1000);
@@ -300,9 +304,11 @@ test('Vertigo approved names remain separate from unconfirmed coordinates and fl
   }
   assert.equal(new Set(vertigoCandidates.map(point=>`${point.floor},${point.x},${point.y}`)).size,12);
   const initial=reviewText(vertigoCandidates,'Vertigo');
-  assert.match(initial,/候选位置及底图归属尚未确认/);
+  assert.match(initial,/与已确认基准一致/);
   assert.match(initial,/11\. 电梯：/);assert.match(initial,/12\. 电梯房：/);
-  assert.doesNotMatch(initial,/与已确认基准一致|名称待确认|梯子房/);
+  assert.doesNotMatch(initial,/尚未确认|名称待确认|梯子房/);
+  const movedFloor=structuredClone(vertigoCandidates);movedFloor[11].floor='upper';
+  assert.match(reviewText(movedFloor,'Vertigo'),/本页临时调整，尚未确认/);
 });
 
 test('Vertigo floor review keeps Elevator and the renamed lower room independent',async()=>{
@@ -312,7 +318,7 @@ test('Vertigo floor review keeps Elevator and the renamed lower room independent
   assert.equal(h.document.title,'Vertigo 点位核对 · CS2 战术本');
   assert.equal(h.node('#review-image').attributes.href,'maps/vertigo.png');
   assert.match(h.node('#review-batch').textContent,/12 个点位/);
-  assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  assert.match(h.node('#review-boundary').textContent,/已加入正式战术地图/);
   assert.doesNotMatch(h.node('#review-markers').innerHTML,/data-point="3"|data-point="12"/);
   select(12);assert.equal(h.node('#selected-point').textContent,'12. 电梯房');
   assert.equal(h.node('#review-image').attributes.href,'maps/vertigo_lower.png');
@@ -326,11 +332,11 @@ test('Vertigo floor review keeps Elevator and the renamed lower room independent
   await h.node('#copy-feedback').handlers.click();
   assert.equal(copied.split('\n').length,13);
   assert.match(copied,/12\. 电梯房：x=480, y=610，底图=上层（upper）/);
-  assert.match(copied,/本页临时调整，位置及底图归属尚未确认/);
+  assert.match(copied,/本页临时调整，尚未确认/);
   assert.ok(copied.includes(`11. 电梯：x=${original[10].x}, y=${original[10].y}，底图=上层（upper）`));
   h.node('#reset-point').handlers.click();
   assert.equal(h.node('#review-image').attributes.href,'maps/vertigo_lower.png');
   assert.equal(h.node('#review-feedback').value,reviewText(original,'Vertigo'));
-  assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.match(h.node('#review-status').textContent,/已确认基准/);
   assert.deepEqual(vertigoCandidates,original);assert.deepEqual(callouts,official);
 });

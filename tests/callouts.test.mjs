@@ -82,6 +82,19 @@ test('Train final anchors retain approved floors, omit A1, and keep corrected ra
   assert.ok(!Object.values(callouts.Train).flat().some(point=>point[2]==='A1'));
 });
 
+test('Vertigo retains all twelve approved anchors on their original floors', () => {
+  assert.deepEqual(callouts.Vertigo, {
+    upper: [
+      [697,584,'A 点'],[220,240,'B 点'],[557,240,'警家'],
+      [354,466,'中路'],[657,710,'A 坡'],[179,442,'B 楼梯'],
+      [727,766,'沙袋'],[418,298,'B 电箱'],[536,688,'脚手架'],
+      [543,480,'电梯'],
+    ],
+    lower: [[410,744,'匪家'],[469,607,'电梯房']],
+  });
+  assert.ok(!Object.values(callouts.Vertigo).flat().some(point=>point[2]==='梯子房'));
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -99,5 +112,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 97);
+  assert.equal(count, 109);
 });

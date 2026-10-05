@@ -114,27 +114,21 @@ export const trainCandidates = [
   { number: 11, name: '警中', x: 651, y: 645, floor: 'upper', nameConfirmed: true },
 ];
 
-// Twelve names approved on 2026-10-05: 梯子房 renamed to 电梯房.
-// Coordinates and asset-floor assignments remain unconfirmed proposals.
+// All twelve names, coordinates and asset floors approved on 2026-10-05.
+// 电梯 and 电梯房 remain separate anchors on their approved asset floors.
 export const vertigoCandidates = [
   { number: 1, name: 'A 点', x: 697, y: 584, floor: 'upper', nameConfirmed: true },
   { number: 2, name: 'B 点', x: 220, y: 240, floor: 'upper', nameConfirmed: true },
   { number: 3, name: '匪家', x: 410, y: 744, floor: 'lower', nameConfirmed: true },
   { number: 4, name: '警家', x: 557, y: 240, floor: 'upper', nameConfirmed: true },
   { number: 5, name: '中路', x: 354, y: 466, floor: 'upper', nameConfirmed: true },
-  { number: 6, name: 'A 坡', x: 657, y: 710, floor: 'upper', nameConfirmed: true,
-    description: '暂用上层底图标在 A 坡附近；若你们希望标在下层入口，可改所属底图和圆心。' },
-  { number: 7, name: 'B 楼梯', x: 179, y: 442, floor: 'upper', nameConfirmed: true,
-    description: '暂用上层底图标在 B 区左侧楼梯；请核对应该标入口、梯段还是出口。' },
-  { number: 8, name: '沙袋', x: 727, y: 766, floor: 'upper', nameConfirmed: true,
-    description: '暂放 A 坡附近的掩体区域，请核对实际沙袋位置，圆心不代表整个掩体范围。' },
+  { number: 6, name: 'A 坡', x: 657, y: 710, floor: 'upper', nameConfirmed: true },
+  { number: 7, name: 'B 楼梯', x: 179, y: 442, floor: 'upper', nameConfirmed: true },
+  { number: 8, name: '沙袋', x: 727, y: 766, floor: 'upper', nameConfirmed: true },
   { number: 9, name: 'B 电箱', x: 418, y: 298, floor: 'upper', nameConfirmed: true },
-  { number: 10, name: '脚手架', x: 536, y: 688, floor: 'upper', nameConfirmed: true,
-    description: '暂放 A 坡侧面的细通道；请核对位置与底图归属，不把施工侧路的整段都当作这个圆心。' },
-  { number: 11, name: '电梯', x: 543, y: 480, floor: 'upper', nameConfirmed: true,
-    description: '候选为上层中路通向 A 区一侧的电梯区域；与 12 号下层“电梯房”是两个独立点位，请分别核对。' },
-  { number: 12, name: '电梯房', x: 469, y: 607, floor: 'lower', nameConfirmed: true,
-    description: '指下层通道通过竖梯连接中路的小房间，名称按你指定更改；与 11 号上层“电梯”单独核对。' },
+  { number: 10, name: '脚手架', x: 536, y: 688, floor: 'upper', nameConfirmed: true },
+  { number: 11, name: '电梯', x: 543, y: 480, floor: 'upper', nameConfirmed: true },
+  { number: 12, name: '电梯房', x: 469, y: 607, floor: 'lower', nameConfirmed: true },
 ];
 
 export const reviewMaps = {
@@ -148,9 +142,9 @@ export const reviewMaps = {
   Train: { points: trainCandidates, image: 'maps/train.png', positionsConfirmed: true,
     layers: { upper: { image: 'maps/train.png', label: '上层' }, lower: { image: 'maps/train_lower.png', label: '下层' } },
     notice: '5 号 A1 已按要求移除，其余编号保持。“上层 / 下层”沿用编辑器的两张雷达视图，不直接代表 A / B 区或绝对高度；本页后续修改底图归属仍需重新确认。' },
-  Vertigo: { points: vertigoCandidates, image: 'maps/vertigo.png', positionsConfirmed: false,
+  Vertigo: { points: vertigoCandidates, image: 'maps/vertigo.png', positionsConfirmed: true,
     layers: { upper: { image: 'maps/vertigo.png', label: '上层' }, lower: { image: 'maps/vertigo_lower.png', label: '下层' } },
-    notice: '位置和底图归属都待确认；11 号“电梯”与 12 号“电梯房”分开核对。坡道、楼梯可能跨层，可修改点位所属底图；上层 / 下层沿用编辑器的两张雷达视图。' },
+    notice: '十二处位置及底图归属已确认；11 号上层“电梯”与 12 号下层“电梯房”是独立点位。上层 / 下层沿用编辑器的两张雷达视图；后续修改坐标或底图归属仍需重新确认。' },
 };
 
 // A query chooses only bundled data, never an image URL or user-provided HTML.
