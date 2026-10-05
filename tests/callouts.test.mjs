@@ -59,6 +59,17 @@ test('Cache includes the twelve user-confirmed names and final adjusted anchors'
   assert.ok(!callouts.Cache.upper.some(point => ['A 门','Z字口'].includes(point[2])));
 });
 
+test('Overpass retains all fourteen final anchors from the approved user feedback', () => {
+  assert.deepEqual(callouts.Overpass.upper, [
+    [493,205,'A 点'],[703,322,'B 点'],[654,918,'匪家'],
+    [439,141,'警家'],[215,518,'A 大'],[435,435,'厕所'],
+    [431,708,'喷泉'],[415,811,'游乐园'],[501,526,'下水道'],
+    [628,465,'工地'],[808,431,'长管'],[726,514,'短管'],
+    [526,124,'银行'],[457,251,'卡车'],
+  ]);
+  assert.ok(!callouts.Overpass.upper.some(point => point[2] === '连接'));
+});
+
 test('existing callouts remain on supported map floors with valid labels and coordinates', () => {
   let count = 0;
   for (const [map, levels] of Object.entries(callouts)) {
@@ -76,5 +87,5 @@ test('existing callouts remain on supported map floors with valid labels and coo
       }
     }
   }
-  assert.equal(count, 73);
+  assert.equal(count, 87);
 });

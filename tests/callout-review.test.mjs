@@ -205,30 +205,30 @@ test('Cache page keeps the confirmed historical-radar baseline isolated from pag
   assert.deepEqual(callouts.Anubis.upper[9],[240,615,'B 外']);assert.deepEqual(callouts.Ancient.upper[6],[471,267,'VIP']);
 });
 
-test('Overpass review keeps name confirmation separate from position approval and editor data',async()=>{
+test('Overpass confirmed baseline keeps later page feedback isolated from editor anchors',async()=>{
   const officialBefore=structuredClone(callouts);
   const proposedBefore=structuredClone(overpassCandidates);
   const initial=reviewText(overpassCandidates,'Overpass');
   assert.equal(overpassCandidates.length,14);
   assert.ok(overpassCandidates.every(point=>point.nameConfirmed===true));
   assert.equal(overpassCandidates[8].name,'下水道');
-  assert.equal(reviewMaps.Overpass.positionsConfirmed,false);
-  assert.equal(callouts.Overpass,undefined);
-  assert.match(initial,/名称已确认，候选位置尚未确认/);
+  assert.equal(reviewMaps.Overpass.positionsConfirmed,true);
+  assert.deepEqual(callouts.Overpass.upper,overpassCandidates.map(point=>[point.x,point.y,point.name]));
+  assert.match(initial,/与已确认基准一致/);
   let copied;const h=await harness({writeText:async text=>{copied=text;}},'?map=Overpass');
   assert.equal(h.node('#review-image').attributes.href,'maps/overpass.png');
   assert.match(h.node('#review-batch').textContent,/14 个点位/);
-  assert.match(h.node('#review-boundary').textContent,/14 个名称已确认/);
-  assert.match(h.node('#review-boundary').textContent,/暂未加入正式战术地图/);
+  assert.match(h.node('#review-boundary').textContent,/已加入正式战术地图/);
   h.clickMap(0,0,{dataset:{point:'9'}});
   assert.equal(h.node('#selected-point').textContent,'9. 下水道');
+  assert.equal(h.node('#review-point-description').textContent,'');
   h.clickMap(510,540);await h.node('#copy-feedback').handlers.click();
-  assert.match(copied,/本页临时调整，位置尚未确认/);
+  assert.match(copied,/本页临时调整，尚未确认/);
   assert.match(copied,/9\. 下水道：x=510, y=540/);
   assert.doesNotMatch(copied,/与已确认基准一致|名称待确认/);
   assert.deepEqual(overpassCandidates,proposedBefore);
   assert.deepEqual(callouts,officialBefore);
   h.node('#reset-point').handlers.click();
   assert.equal(h.node('#review-feedback').value,initial);
-  assert.match(h.node('#review-status').textContent,/初始候选/);
+  assert.match(h.node('#review-status').textContent,/已确认基准/);
 });
